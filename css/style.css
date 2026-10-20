@@ -7212,3 +7212,81 @@ h2.p-ceo__name { margin-top: 4px; }
 		background: linear-gradient(180deg, var(--cop-l), var(--cop-l));
 	}
 }
+
+/* ==========================================================================
+   51. トップの「対応する工事」一覧（リード文の直下）
+   ------------------------------------------------------------------------
+   保温の写真が最初に出るのが390px幅で y=2416px、3画面ぶん下だった。
+   ヒーローは人物、その次はリード文で、どちらも工事の写真が無い。
+   何をしている会社か分かるまでが遠すぎるので、リード文の直後に
+   実際の施工写真を3枚置く。
+
+   飾りではなく本文として置いている。
+   ・alt に工事の名前を入れる
+   ・#services への内部リンクにする
+   したがって検索には不利にならず、むしろ効く。
+   ========================================================================== */
+.p-glance {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: clamp(12px, 1.6vw, 24px);
+	margin-top: clamp(24px, 2.6vw, 38px);
+	max-width: 860px;
+}
+
+.p-glance__i a {
+	display: block;
+	color: inherit;
+}
+
+.p-glance__ph {
+	position: relative;
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	background: var(--bg-2);
+	border-radius: 2px;
+}
+
+.p-glance__ph img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform .6s var(--e-out);
+}
+
+.p-glance__i b {
+	display: block;
+	margin-top: 10px;
+	font-family: var(--ff-dp);
+	font-weight: 700;
+	font-size: clamp(13px, 1.05vw, 16px);
+	line-height: 1.4;
+	color: var(--ink);
+}
+
+.p-glance__i span {
+	display: block;
+	margin-top: 2px;
+	font-size: clamp(11px, .8vw, 12.5px);
+	line-height: 1.5;
+	color: var(--mut);
+}
+
+@media (hover: hover) {
+	.p-glance__i a:hover .p-glance__ph img { transform: scale(1.05); }
+	.p-glance__i a:hover b { color: var(--blue); }
+}
+
+@media (hover: none) {
+	.p-glance__i a:active { opacity: .72; }
+}
+
+@media screen and (max-width: 768px) {
+	.p-glance {
+		gap: 8px;
+		margin-top: 20px;
+	}
+
+	.p-glance__i b { margin-top: 7px; font-size: 12.5px; }
+	.p-glance__i span { font-size: 10.5px; }
+}

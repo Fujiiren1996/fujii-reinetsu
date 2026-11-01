@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fujiiren1996.github.io/fujii-reinetsu/sitemap.xml
+Sitemap: https://fujiireinetsu.com/sitemap.xml

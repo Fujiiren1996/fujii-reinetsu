@@ -11,6 +11,8 @@
   let color=Object.hasOwn(book.colors,initialColor)?initialColor:legacyPaint.includes(hashId())?hashId():'silver';
   const initialNet=new URLSearchParams(location.search).get('net');
   let net=Object.hasOwn(book.netColors,initialNet)?initialNet:'white';
+  const initialHex=new URLSearchParams(location.search).get('hexc');
+  let hexc=Object.hasOwn(book.hexColors,initialHex)?initialHex:'zinc';
   const initialFoil=new URLSearchParams(location.search).get('foil');
   let foil=Object.hasOwn(book.foilColors,initialFoil)?initialFoil:'cream';
   let m=itemAtHash()||items[0],widthMM=100,tiled=false,compareIdx=0;
@@ -27,7 +29,7 @@
   function paintField(node,item,span){
     node.style.backgroundColor=item.id==='paint'?book.colors[color][1]:item.id==='algcc'?book.foilColors[foil][1]:'';
     node.style.backgroundBlendMode=['paint','algcc'].includes(item.id)?'multiply':'';
-    node.style.backgroundImage='url("'+(item.id==='white'?book.netPreview(net):item.preview)+'")';
+    node.style.backgroundImage='url("'+(item.id==='white'?book.netPreview(net):item.id==='hex'?book.hexPreview(hexc):item.preview)+'")';
     node.style.backgroundSize=(100*item.sizeMM[0]/span)+'% auto';
     // Mesh rasters are square but their physical tiles are rectangular.
     const px=node.clientWidth/span;
@@ -75,6 +77,8 @@
     if(m.id==='paint')showColor();
     $('bookFoilColors').hidden=m.id!=='algcc';
     if(m.id==='algcc')showFoil();
+    $('bookHexColors').hidden=m.id!=='hex';
+    if(m.id==='hex')showHex();
     $('bookNetColors').hidden=m.id!=='white';
     if(m.id==='white')showNet();
     $('materialChoice').replaceChildren();
@@ -93,6 +97,11 @@
     for(const b of $('bookFoilPalette').children)pressed(b,b.dataset.color===foil);
   }
   book.palette($('bookFoilPalette'),foil,key=>{foil=key;showFoil();drawFlat();drawCompare();updateModel();},book.foilColors,false);
+  function showHex(){
+    $('bookHexName').textContent=book.hexColors[hexc][0];
+    for(const b of $('bookHexPalette').children)pressed(b,b.dataset.color===hexc);
+  }
+  book.palette($('bookHexPalette'),hexc,key=>{hexc=key;showHex();drawFlat();drawCompare();updateModel();},book.hexColors,false);
   function showNet(){
     $('bookNetName').textContent=book.netColors[net][0];
     for(const b of $('bookNetPalette').children)pressed(b,b.dataset.color===net);
@@ -133,7 +142,7 @@
       }
       const activeViewer=viewer;
       $('modelStatus').textContent='素材を読み込み中…';
-      await activeViewer.choose(m,thick,undefined,color,net,foil);
+      await activeViewer.choose(m,thick,undefined,color,net,foil,hexc);
       if(serial===updateSerial&&activeViewer===viewer){$('modelStatus').textContent='';const rect=host.getBoundingClientRect();viewer.visible(!document.hidden&&rect.bottom>0&&rect.top<innerHeight);}
     }catch(error){console.warn('素材見本を平面表示に切り替えました。',error);failed=true;flatOnly(true);}
   }

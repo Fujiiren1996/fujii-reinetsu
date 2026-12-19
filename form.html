@@ -56,30 +56,35 @@
 <label class="f-card">
 <input data-key="quote" name="purpose" required="" type="radio" value="工事の見積りがほしい"/>
 <span class="f-card__box">
+<span class="f-card__pic"><img alt="" decoding="async" loading="lazy" src="img/art/flow-quote.webp"/></span>
 <span class="f-card__t">工事の<wbr/>見積りが<wbr/>ほしい</span>
 </span>
 </label>
 <label class="f-card">
 <input data-key="visit" name="purpose" type="radio" value="現場を見て相談したい"/>
 <span class="f-card__box">
+<span class="f-card__pic"><img alt="" decoding="async" loading="lazy" src="img/art/flow-visit.webp"/></span>
 <span class="f-card__t">現場を<wbr/>見て<wbr/>相談したい</span>
 </span>
 </label>
 <label class="f-card">
 <input data-key="partner" name="purpose" type="radio" value="お取引のご相談"/>
 <span class="f-card__box">
+<span class="f-card__pic"><img alt="" decoding="async" loading="lazy" src="img/art/ask-hands.webp"/></span>
 <span class="f-card__t">お取引の<wbr/>ご相談</span>
 </span>
 </label>
 <label class="f-card">
 <input data-key="recruit" name="purpose" type="radio" value="採用について聞きたい"/>
 <span class="f-card__box">
+<span class="f-card__pic"><img alt="" decoding="async" loading="lazy" src="img/art/door-work.webp"/></span>
 <span class="f-card__t">採用に<wbr/>ついて<wbr/>聞きたい</span>
 </span>
 </label>
 <label class="f-card f-card--wide">
 <input data-key="other" name="purpose" type="radio" value="その他"/>
 <span class="f-card__box">
+<span class="f-card__pic"><img alt="" decoding="async" loading="lazy" src="img/art/ask-talk.webp"/></span>
 <span class="f-card__t">その他</span>
 </span>
 </label>
@@ -120,16 +125,16 @@
 <fieldset class="f-set f-set--q" data-for="quote visit" hidden="">
 <legend class="f-lg">工事に<wbr/>ついて<span class="f-opt">分かる<wbr/>範囲で</span>
 </legend>
-<details><summary>詳しく<wbr/>記入<wbr/>（任意）</summary>
+<details><summary>詳しく<wbr/>記入<wbr/>（任意）<span aria-hidden="true" class="sum-pics"><img alt="" decoding="async" loading="lazy" src="img/art/tg-pipe.webp"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-duct.webp"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-pump.webp"/></span></summary>
 <div aria-label="保温したいもの" class="f-q" data-q="保温したいもの" role="group">
 <span class="f-lb">保温したいもの<span class="f-opt">複数<wbr/>選べます</span></span>
-<div class="f-chips">
-<label class="f-chip"><input name="w_target" type="checkbox" value="配管"/><span>配管</span></label>
-<label class="f-chip"><input name="w_target" type="checkbox" value="ダクト"/><span>ダクト</span></label>
-<label class="f-chip"><input name="w_target" type="checkbox" value="機器（冷凍機・空調機・ポンプなど）"/><span>機器<wbr/>（冷凍機・<wbr/>空調機・ポンプなど）</span></label>
-<label class="f-chip"><input name="w_target" type="checkbox" value="タンク・ヘッダー"/><span>タンク・ヘッダー</span></label>
-<label class="f-chip"><input name="w_target" type="checkbox" value="屋外の配管"/><span>屋外の配管</span></label>
-<label class="f-chip"><input name="w_target" type="checkbox" value="まだ分からない"/><span>まだ<wbr/>分からない</span></label>
+<div class="f-chips f-chips--pic">
+<label class="f-chip"><input name="w_target" type="checkbox" value="配管"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-pipe.webp"/><span>配管</span></label>
+<label class="f-chip"><input name="w_target" type="checkbox" value="ダクト"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-duct.webp"/><span>ダクト</span></label>
+<label class="f-chip"><input name="w_target" type="checkbox" value="機器（冷凍機・空調機・ポンプなど）"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-pump.webp"/><span>機器<small>冷凍機・<wbr/>空調機・<wbr/>ポンプなど</small></span></label>
+<label class="f-chip"><input name="w_target" type="checkbox" value="タンク・ヘッダー"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-tank.webp"/><span>タンク・ヘッダー</span></label>
+<label class="f-chip"><input name="w_target" type="checkbox" value="屋外の配管"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-roof.webp"/><span>屋外の配管</span></label>
+<label class="f-chip"><input name="w_target" type="checkbox" value="まだ分からない"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-lens.webp"/><span>まだ<wbr/>分からない</span></label>
 </div>
 </div>
 <div class="f-q" data-q="配管の長さ" data-show="w_target=配管|屋外の配管" data-unit="m" hidden="">
@@ -161,11 +166,11 @@
 </div>
 <div aria-label="ダクトの種類" class="f-q" data-q="ダクトの種類" data-show="w_target=ダクト" hidden="" role="group">
 <span class="f-lb">ダクトの種類</span>
-<div class="f-chips">
-<label class="f-chip"><input name="w_duct_t" type="radio" value="角ダクト"/><span>角ダクト</span></label>
-<label class="f-chip"><input name="w_duct_t" type="radio" value="スパイラルダクト"/><span>スパイラルダクト</span></label>
-<label class="f-chip"><input name="w_duct_t" type="radio" value="両方"/><span>両方</span></label>
-<label class="f-chip"><input name="w_duct_t" type="radio" value="分からない"/><span>分からない</span></label>
+<div class="f-chips f-chips--pic c4">
+<label class="f-chip"><input name="w_duct_t" type="radio" value="角ダクト"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-sq.webp"/><span>角ダクト</span></label>
+<label class="f-chip"><input name="w_duct_t" type="radio" value="スパイラルダクト"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-sp.webp"/><span>スパイラル<wbr/>ダクト</span></label>
+<label class="f-chip"><input name="w_duct_t" type="radio" value="両方"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-duct.webp"/><span>両方</span></label>
+<label class="f-chip"><input name="w_duct_t" type="radio" value="分からない"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-lens.webp"/><span>分からない</span></label>
 </div>
 </div>
 <div class="f-q" data-q="機器・タンクの数" data-show="w_target=機器（冷凍機・空調機・ポンプなど）|タンク・ヘッダー" data-unit="台" hidden="">
@@ -185,12 +190,12 @@
 </div>
 <div aria-label="ご希望" class="f-q" data-q="ご希望" role="group">
 <span class="f-lb">ご希望</span>
-<div class="f-chips">
-<label class="f-chip"><input name="w_want" type="radio" value="新しく保温したい"/><span>新しく<wbr/>保温したい</span></label>
-<label class="f-chip"><input name="w_want" type="radio" value="保温のやり直し・改修"/><span>保温の<wbr/>やり直し・改修</span></label>
-<label class="f-chip"><input name="w_want" type="radio" value="結露や水漏れを止めたい"/><span>結露や<wbr/>水漏れを<wbr/>止めたい</span></label>
-<label class="f-chip"><input name="w_want" type="radio" value="板金（ラッキング）だけ"/><span>板金<wbr/>（ラッキング）だけ</span></label>
-<label class="f-chip"><input name="w_want" type="radio" value="分からない"/><span>分からない</span></label>
+<div class="f-chips f-chips--pic">
+<label class="f-chip"><input name="w_want" type="radio" value="新しく保温したい"/><img alt="" decoding="async" loading="lazy" src="img/art/stage-wrap.webp"/><span>新しく<wbr/>保温したい</span></label>
+<label class="f-chip"><input name="w_want" type="radio" value="保温のやり直し・改修"/><img alt="" decoding="async" loading="lazy" src="img/art/trouble-lift.webp"/><span>保温の<wbr/>やり直し・改修</span></label>
+<label class="f-chip"><input name="w_want" type="radio" value="結露や水漏れを止めたい"/><img alt="" decoding="async" loading="lazy" src="img/art/trouble-drip.webp"/><span>結露や<wbr/>水漏れを<wbr/>止めたい</span></label>
+<label class="f-chip"><input name="w_want" type="radio" value="板金（ラッキング）だけ"/><img alt="" decoding="async" loading="lazy" src="img/art/stage-finish.webp"/><span>板金<wbr/>（ラッキング）だけ</span></label>
+<label class="f-chip"><input name="w_want" type="radio" value="分からない"/><img alt="" decoding="async" loading="lazy" src="img/art/tg-lens.webp"/><span>分からない</span></label>
 </div>
 </div>
 <div aria-label="中を流れるもの" class="f-q" data-q="中を流れるもの" role="group">
@@ -208,14 +213,14 @@
 </div>
 <div aria-label="巻き仕様（仕上げ）" class="f-q" data-q="巻き仕様（仕上げ）" role="group">
 <span class="f-lb">巻き仕様<wbr/>（仕上げ）<span class="f-opt">複数<wbr/>選べます</span></span>
-<div class="f-chips">
-<label class="f-chip"><input name="w_spec" type="checkbox" value="ALGC（アルミガラスクロス）"/><span>ALGC<wbr/>（アルミガラスクロス）</span></label>
-<label class="f-chip"><input name="w_spec" type="checkbox" value="ALK（アルミクラフト紙）"/><span>ALK<wbr/>（アルミクラフト紙）</span></label>
-<label class="f-chip"><input name="w_spec" type="checkbox" value="ALKP（ポリ付きアルミクラフト紙）"/><span>ALKP<wbr/>（ポリ付きアルミクラフト紙）</span></label>
-<label class="f-chip"><input name="w_spec" type="checkbox" value="難燃原紙"/><span>難燃原紙</span></label>
-<label class="f-chip"><input name="w_spec" type="checkbox" value="エアロ（発泡ゴム）"/><span>エアロ<wbr/>（発泡ゴム）</span></label>
-<label class="f-chip"><input name="w_spec" type="checkbox" value="樹脂カバー（アイボリー）"/><span>樹脂カバー<wbr/>（アイボリー）</span></label>
-<label class="f-chip"><input name="w_spec" type="checkbox" value="板金（ラッキング）"/><span>板金<wbr/>（ラッキング）</span></label>
+<div class="f-chips f-chips--sw">
+<label class="f-chip"><input name="w_spec" type="checkbox" value="ALGC（アルミガラスクロス）"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/algc.webp)"></i><span>ALGC<wbr/>（アルミガラスクロス）</span></label>
+<label class="f-chip"><input name="w_spec" type="checkbox" value="ALK（アルミクラフト紙）"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/alk.webp)"></i><span>ALK<wbr/>（アルミクラフト紙）</span></label>
+<label class="f-chip"><input name="w_spec" type="checkbox" value="ALKP（ポリ付きアルミクラフト紙）"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/alk.webp)"></i><span>ALKP<wbr/>（ポリ付きアルミクラフト紙）</span></label>
+<label class="f-chip"><input name="w_spec" type="checkbox" value="難燃原紙"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/paper.webp)"></i><span>難燃原紙</span></label>
+<label class="f-chip"><input name="w_spec" type="checkbox" value="エアロ（発泡ゴム）"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/rubber.webp)"></i><span>エアロ<wbr/>（発泡ゴム）</span></label>
+<label class="f-chip"><input name="w_spec" type="checkbox" value="樹脂カバー（アイボリー）"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/pvc.webp)"></i><span>樹脂カバー<wbr/>（アイボリー）</span></label>
+<label class="f-chip"><input name="w_spec" type="checkbox" value="板金（ラッキング）"/><i aria-hidden="true" class="sw" style="background-image:url(img/materials/_sw/galv.webp)"></i><span>板金<wbr/>（ラッキング）</span></label>
 <label class="f-chip"><input name="w_spec" type="checkbox" value="その他"/><span>その他</span></label>
 <label class="f-chip"><input name="w_spec" type="checkbox" value="おまかせ・分からない"/><span>おまかせ・<wbr/>分からない</span></label>
 </div>
@@ -271,7 +276,8 @@
 <option value="時期は未定">時期は未定</option>
 </select>
 </div>
-<div aria-label="図面" class="f-q" data-q="図面" role="group">
+<div aria-label="図面" class="f-q f-q--pic" data-q="図面" role="group">
+<img alt="" class="q-pic" decoding="async" loading="lazy" src="img/art/tg-plan.webp"/>
 <span class="f-lb">図面</span>
 <div class="f-chips">
 <label class="f-chip"><input name="w_dwg" type="radio" value="ある"/><span>ある</span></label>
@@ -421,6 +427,7 @@
 <label class="f-lb" for="body">書いておきたいこと</label>
 <textarea class="f-in f-ta" id="body" placeholder="例：天井から水が落ちています。現場を見てもらえますか。" rows="6"></textarea>
 </div>
+<figure class="guide-plate photo-tips"><figcaption>写真が<wbr/>あると<wbr/>伝わります<span class="f-opt">任意</span></figcaption><ol><li><img alt="" decoding="async" loading="lazy" src="img/art/photo-wide.webp"/><span>全体</span></li><li><img alt="" decoding="async" loading="lazy" src="img/art/photo-close.webp"/><span>気になる所</span></li><li><img alt="" decoding="async" loading="lazy" src="img/art/photo-scale.webp"/><span>大きさが<wbr/>分かる物</span></li></ol><p>写真は、<wbr/>開いた<wbr/>メールに<wbr/>付けてください。</p></figure>
 </fieldset>
 <p class="p-fmain__privacy">ご記入内容は、<wbr/>お問い合わせへの<wbr/>対応にのみ<wbr/>使用します。</p>
 <a class="jump reviewjump" href="#review">メールの<wbr/>内容を<wbr/>確認する <span aria-hidden="true" class="tool-mark down">↓</span></a>
@@ -428,8 +435,8 @@
 <aside class="review" id="review">
 <h2>メールの内容</h2>
 <dl id="preview">
-</dl><p class="send-hint">開いたメールで送信すると届きます。</p><button class="button" form="sheetForm" id="sendBtn" type="submit">メールを開いて送信へ</button>
-<p>開いた<wbr/>メールで<wbr/>送信してください。<wbr/>写真・図面も<wbr/>添付できます。</p>
+</dl><p class="send-hint">開いた<wbr/>メールで<wbr/>送信すると<wbr/>届きます。<wbr/>写真・図面も<wbr/>付けられます。</p><button class="button" form="sheetForm" id="sendBtn" type="submit">メールを開いて送信へ</button>
+<div class="after-flow"><b>送った<wbr/>あとの<wbr/>流れ</b><ol><li><img alt="" decoding="async" loading="lazy" src="img/art/reply-phone.webp"/><span><small>01</small>返信が<wbr/>届きます</span></li><li class="only-work"><img alt="" decoding="async" loading="lazy" src="img/art/flow-visit.webp"/><span><small>02</small>現地の<wbr/>確認</span></li><li class="only-work"><img alt="" decoding="async" loading="lazy" src="img/art/flow-quote.webp"/><span><small>03</small>お見積り</span></li><li class="only-work"><img alt="" decoding="async" loading="lazy" src="img/art/flow-build.webp"/><span><small>04</small>施工</span></li></ol></div>
 <p id="message" role="status">
 </p><button class="textbtn" id="copyBtn" type="button">内容を<wbr/>コピー</button>
 <div hidden="" id="rawWrap"><label for="rawText">本文の控え</label><textarea id="rawText" readonly="" rows="7"></textarea>

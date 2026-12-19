@@ -18,7 +18,7 @@ globalThis.MaterialBook = (() => {
     ['algcb','ALGC 黒（つやあり）','あるみがらすくろす・くろ',2,'黒く塗ったアルミガラスクロス。黒い面に、織り目の格子。',96,.22,.34,.20,'#15161a',{weaveMM:1.6,pins:[[.24,.32,.6],[.81,.77,2.2]],base:'algc'}],
     ['algcbm','ALGC 黒（つや消し）','あるみがらすくろす・くろ',2,'黒く塗ったアルミガラスクロスの、つや消し。',96,.08,1,.20,'#242527',{weaveMM:1.6,pins:[[.24,.32,.6],[.81,.77,2.2]],base:'algc'}],
     ['paper','難燃原紙','なんねんげんし',2,'ALGCを厚紙に貼った外装。張りのある銀面と灰色の小口。',60,.80,.30,.45,'#e1e3e2',{weaveMM:1.2}],
-    ['hex','亀甲金網','きっこうかなあみ',3,'亜鉛めっきの針金をねじった、六角の網。',null,.87,.34,.50,'#a5aaa7',{openingMM:16,cellsX:5,cellsY:3}],
+    ['hex','亀甲金網','きっこうかなあみ',3,'針金をねじった、六角の網。亜鉛めっきの銀のほか、樹脂で包んだ色つきも選べます。',null,.87,.34,.50,'#a5aaa7',{openingMM:16,cellsX:5,cellsY:3}],
     ['white','カラー金網','からーかなあみ',3,'樹脂で包んだ細い線で編んだ、5mm目の金網。色を選べます。',null,.05,.49,.50,'#efece5',{openingMM:5,cellsX:12,cellsY:7}],
     ['galv','ガルバリウム鋼板','がるばりうむこうはん',4,'銀白の地に、細かな結晶の模様。',80,.78,.45,.4,'#c1c5c3',{crystalMM:1.35}],
     ['paint','カラー鉄板','からーてっぱん',4,'焼き付け塗装。色とつやを選べます。',64,.18,.37,.4,'#ffffff',{}],
@@ -55,6 +55,10 @@ globalThis.MaterialBook = (() => {
     gray:['グレー','#c1c9b1'],green:['緑','#3c885f'],blue:['青','#3a71ae'],navy:['紺','#02376e'],
     red:['赤','#e31d42'],brown:['茶','#825b3a'],wine:['ワイングレー','#7a727a'],dgray:['ダークグレー','#4d5a74']
   };
+  // 亀甲金網の色。銀（亜鉛めっき）が基本。色つきは塩ビで包んだ物で、色はカラー金網と同じ色見本から。
+  const hexColors={zinc:['銀（亜鉛めっき）','#a5aaa7'],white:['白','#efece5'],green:['緑','#1a9550'],blue:['青','#0e64c6'],red:['赤','#bb3a3d'],
+    yellow:['黄','#d8da40'],orange:['橙','#bc7718'],purple:['紫','#643a7c'],gray:['灰','#85857f'],black:['黒','#111314']};
+  const hexPreview=key=>'img/materials/hex/flat'+(key==='zinc'||!hexColors[key]?'':'-'+key)+'.webp';
   const netPreview=key=>'img/materials/white/flat'+(key==='white'||!netColors[key]?'':'-'+key)+'.webp';
   function palette(holder,selected,change,set=colors,gloss=true){
     holder.replaceChildren();
@@ -65,5 +69,5 @@ globalThis.MaterialBook = (() => {
       b.onclick=()=>change(key);holder.append(b);
     }
   }
-  return {items,sections,colors,netColors,netPreview,foilColors,palette,pipeOD:60.5,studio:{horizon:[[0,'#e4e5da'],[.20,'#8d9c99'],[.36,'#455754'],[.50,'#33413e'],[.60,'#a8a8a0'],[.70,'#5e625b'],[1,'#262d2d']],panels:[[12,92,330,56,'#fffae9'],[55,188,317,42,'#102021'],[45,239,298,23,'#f4efe1'],[423,61,42,197,'#edf3ee'],[557,122,239,69,'#fbfbf2'],[538,210,270,30,'#152324'],[862,114,54,185,'#d8e4e2']]}};
+  return {items,sections,colors,netColors,netPreview,hexColors,hexPreview,foilColors,palette,pipeOD:60.5,studio:{horizon:[[0,'#e4e5da'],[.20,'#8d9c99'],[.36,'#455754'],[.50,'#33413e'],[.60,'#a8a8a0'],[.70,'#5e625b'],[1,'#262d2d']],panels:[[12,92,330,56,'#fffae9'],[55,188,317,42,'#102021'],[45,239,298,23,'#f4efe1'],[423,61,42,197,'#edf3ee'],[557,122,239,69,'#fbfbf2'],[538,210,270,30,'#152324'],[862,114,54,185,'#d8e4e2']]}};
 })();

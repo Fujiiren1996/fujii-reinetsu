@@ -30,7 +30,7 @@
     if(s.stage>=1)ring(Number(s.thickness),get(s.core).color);
     if(s.stage>=2&&s.cover!=='none')ring(2.2,s.cover==='algcc'?MaterialBook.foilColors[s.foil][1]:get(s.cover).color);
     const net=['hex','white'].includes(s.finish),metal=s.stage===3&&!net;
-    if(s.stage===3)ring(net?2:3,s.finish==='paint'?MaterialBook.colors[s.color][1]:s.finish==='white'?MaterialBook.netColors[s.net][1]:get(s.finish).color,net?'3 2':'');
+    if(s.stage===3)ring(net?2:3,s.finish==='paint'?MaterialBook.colors[s.color][1]:s.finish==='white'?MaterialBook.netColors[s.net][1]:s.finish==='hex'?MaterialBook.hexColors[s.hexc][1]:get(s.finish).color,net?'3 2':'');
     if(square&&s.pins!=='off'&&!metal){
       const seat=s.stage>0&&(net?s.stage===3:s.stage>=(s.cover==='none'?1:2));
       for(let i=0;i<4;i++){
@@ -87,7 +87,7 @@
         none:'仕上げを外して内側を見ます。',
         paint:MaterialBook.colors[s.color][0]+'の板金をかぶせます。',
         pvc:'このピンで樹脂の重ね目を留めます。',
-        hex:'亀甲金網は16mm目です。',white:'カラー金網の'+MaterialBook.netColors[s.net][0]+'です。5mm目です。',
+        hex:s.hexc==='zinc'?'亀甲金網は16mm目です。':'樹脂で包んだ、'+MaterialBook.hexColors[s.hexc][0]+'の亀甲金網です。',white:'カラー金網の'+MaterialBook.netColors[s.net][0]+'です。5mm目です。',
         galv:'ガルバの細かい模様を見てください。',inox:'ステンレスに光が映っています。'
       }[s.finish];
       const pin=s.pins==='off'?'鋲のない面を見てください。':stage===3&&!isNet?'留め具は板金の内側です。':stage===3?'留め具は網の外です。':'面から鋲が出ています。';
@@ -100,7 +100,7 @@
     const rows=[[baseId,kind]];
     if(stage>0)rows.push([s.core,api.lists.core[s.core]+' '+s.thickness+'mm']);
     if(stage>1&&s.cover!=='none')rows.push([s.cover,api.coverShort[s.cover]+(s.cover==='algcc'?'・'+MaterialBook.foilColors[s.foil][0]:'')]);
-    if(stage>2)rows.push([s.finish,api.lists.finish[s.finish]+(s.finish==='paint'?'・'+MaterialBook.colors[s.color][0]:s.finish==='white'?'・'+MaterialBook.netColors[s.net][0]:'')]);
+    if(stage>2)rows.push([s.finish,api.lists.finish[s.finish]+(s.finish==='paint'?'・'+MaterialBook.colors[s.color][0]:s.finish==='white'?'・'+MaterialBook.netColors[s.net][0]:s.finish==='hex'&&s.hexc!=='zinc'?'・'+MaterialBook.hexColors[s.hexc][0]:'')]);
     const chips=rows.map(([id,label])=>{
       const m=MaterialBook.items.find(item=>item.id===id),a=document.createElement('a');
       a.href='materials.html?'+materialQuery+'#'+id;a.className='sample-chip';
@@ -108,6 +108,7 @@
       const swatch=document.createElement('i');swatch.style.backgroundImage='url('+m.preview+')';
       if(id==='paint'){swatch.style.backgroundImage='none';swatch.style.backgroundColor=MaterialBook.colors[s.color][1];}
       if(id==='algcc'){swatch.style.backgroundColor=MaterialBook.foilColors[s.foil][1];swatch.style.backgroundBlendMode='multiply';}
+      if(id==='hex')swatch.style.backgroundImage='url('+MaterialBook.hexPreview(s.hexc)+')';
       if(id==='white')swatch.style.backgroundImage='url('+MaterialBook.netPreview(s.net)+')';
       a.append(swatch,document.createTextNode(label));return a;
     });
@@ -130,6 +131,9 @@
     $('labFoilColors').hidden=s.cover!=='algcc';
     $('labFoilName').textContent=MaterialBook.foilColors[s.foil][0];
     $('labFoilPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.foil)));
+    $('labHexColors').hidden=s.finish!=='hex';
+    $('labHexName').textContent=MaterialBook.hexColors[s.hexc][0];
+    $('labHexPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.hexc)));
     $('labNetColors').hidden=s.finish!=='white';
     $('labNetName').textContent=MaterialBook.netColors[s.net][0];
     $('labNetPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.net)));
@@ -171,6 +175,12 @@
         const box=document.createElement('div');box.id='labFoilColors';box.className='paint-picker';
         box.innerHTML='<div class="paint-palette" id="labFoilPalette" role="group" aria-label="ALGCの色"></div><output id="labFoilName"></output>';
         row.append(box);MaterialBook.palette(box.firstChild,s.foil,foil=>{s.foil=foil;s.stage=Math.max(s.stage,2);refresh();},MaterialBook.foilColors,false);
+        box.firstChild.append(box.lastChild);
+      }
+      if(o.value==='hex'){
+        const box=document.createElement('div');box.id='labHexColors';box.className='paint-picker';
+        box.innerHTML='<div class="paint-palette" id="labHexPalette" role="group" aria-label="亀甲金網の色"></div><output id="labHexName"></output>';
+        row.append(box);MaterialBook.palette(box.firstChild,s.hexc,c=>{s.hexc=c;s.stage=3;refresh();},MaterialBook.hexColors,false);
         box.firstChild.append(box.lastChild);
       }
       if(o.value==='white'){

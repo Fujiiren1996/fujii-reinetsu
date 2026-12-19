@@ -261,7 +261,7 @@ html.pt-in::after{content:"";animation:pt-gone .45s linear 3.2s forwards}
 @media(prefers-reduced-motion:reduce){.pt-cover,html.pt-in::after{display:none!important}.tapfx{display:none}.tp{scale:1}.tp.tp-inv{filter:none}}
 
 /* カラー金網の色えらび（カラー鉄板の色えらびと同じ見た目にそろえる） */
-#labNetName,#labFoilName{align-self:center;margin-inline-start:4px;font-size:13px}
+#labNetName,#labFoilName,#labHexName{align-self:center;margin-inline-start:4px;font-size:13px}
 
 /* ── 「なぜ、巻くのか。」：中川が聞く → 絵 → 藤井が答える → 中川が返す、の会話にする（12/19 社長の指示） ── */
 .page-index .lesson .exchange.talk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
@@ -302,3 +302,65 @@ html.pt-in::after{content:"";animation:pt-gone .45s linear 3.2s forwards}
   .page-index .compare-section .stack-table tbody tr td:nth-of-type(2)::before{color:#c9e69a}
   .page-index .compare-section .stack-table tbody tr td:nth-of-type(2)::after{content:"";position:absolute;left:-15px;top:50%;width:21px;height:21px;margin-top:-10.5px;border-radius:50%;background:#c9e69a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 5l5 5-5 5' fill='none' stroke='%2312353a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #e4e8d9}
 }
+
+/* ── 相談ページ：文字を減らして、絵で見せる（12/19） ── */
+/* ご用件：絵のカード */
+.page-form .f-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+.page-form .f-card{position:relative;display:block;padding:0;border-radius:10px;background:#fffdf7;border:1px solid #b9c6b8;overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s,background .28s}
+.page-form .f-card input{appearance:none;-webkit-appearance:none;position:absolute;top:8px;right:8px;width:20px;height:20px;margin:0;border-radius:50%;border:1.5px solid #8ea295;background:#fff center/12px no-repeat;transition:background-color .2s,border-color .2s,transform .28s cubic-bezier(.2,1.6,.4,1)}
+.page-form .f-card input:checked{background-color:#12353a;border-color:#12353a;transform:scale(1.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.5 2.5 5-5.4' fill='none' stroke='%23c9e69a' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.page-form .f-card input:focus-visible{outline:2px solid #12353a;outline-offset:2px}
+.page-form .f-card__box{display:grid;justify-items:center;gap:7px;padding:16px 8px 13px;text-align:center}
+.page-form .f-card__pic{height:74px;display:grid;place-items:center}
+.page-form .f-card__pic img{display:block;width:auto;height:auto;max-width:100%;max-height:74px;object-fit:contain;transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.page-form .f-card__t{font-size:13.5px;line-height:1.4}
+.page-form .f-card:has(:checked){border-color:#12353a;background:#e6eee3;box-shadow:inset 0 0 0 1.5px #12353a,0 8px 18px rgba(18,53,58,.13);transform:translateY(-2px)}
+.page-form .f-card:has(:checked) .f-card__pic img{transform:scale(1.08) rotate(-3deg)}
+.page-form .f-card--wide{grid-column:1/-1}
+.page-form .f-card--wide .f-card__box{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:14px;padding:10px 44px 10px 16px;text-align:left}
+.page-form .f-card--wide .f-card__pic{height:46px}
+.page-form .f-card--wide .f-card__pic img{max-height:46px}
+@media (hover:hover){.page-form .f-card:hover{border-color:#476b59;transform:translateY(-2px)}}
+/* 保温したいもの：絵つきの札 */
+.page-form .f-chips--pic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.page-form .f-chips--pic .f-chip{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:12px 5px 9px;text-align:center;border-radius:9px;background:#fffdf7;font-size:12.5px;line-height:1.35;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.page-form .f-chips--pic .f-chip input{position:absolute;top:6px;left:6px}
+.page-form .f-chips--pic .f-chip img{display:block;height:50px;width:auto;max-width:92%;object-fit:contain;transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.page-form .f-chips--pic .f-chip small{display:block;margin-top:2px;font-size:10.5px;font-weight:500;line-height:1.35;color:#4c635b}
+.page-form .f-chips--pic .f-chip:has(:checked){background:#e6eee3;transform:translateY(-2px);box-shadow:inset 0 0 0 1px #12353a,0 6px 14px rgba(18,53,58,.12)}
+.page-form .f-chips--pic .f-chip:has(:checked) img{transform:scale(1.1)}
+.page-form .f-set--q summary{display:flex;align-items:center;gap:8px;cursor:pointer}
+.page-form .sum-pics{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
+.page-form .sum-pics img{display:block;height:26px;width:auto}
+.page-form details[open]>summary .sum-pics{display:none}
+/* 写真の撮り方 */
+.page-form .photo-tips{margin:16px 0 0}
+.page-form .photo-tips figcaption{font-size:14px;font-weight:800;padding:4px 10px 2px;display:flex;align-items:baseline;gap:8px}
+.page-form .photo-tips li img{width:auto!important;max-width:100%;height:clamp(70px,22vw,104px)!important;object-fit:contain;margin:0 auto;display:block}
+.page-form .photo-tips p{margin:0;padding:2px 10px 10px;font-size:12.5px;text-align:center;color:#33524a}
+.page-form:has(input[data-key="recruit"]:checked) .photo-tips,.page-form:has(input[data-key="partner"]:checked) .photo-tips{display:none}
+/* 送ったあとの流れ */
+.page-form .review .send-hint{font-size:13px;margin-top:14px}
+.page-form .after-flow{margin-top:18px;padding:12px 8px 12px;background:#f4f2e6;border-top:2px solid #476b59}
+.page-form .after-flow>b{display:block;font-size:13.5px;margin:0 4px 8px}
+.page-form .after-flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.page-form .after-flow li{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.35}
+.page-form .after-flow li img{display:block;height:clamp(46px,13vw,64px);width:auto;max-width:94%;object-fit:contain}
+.page-form .after-flow li small{display:block;font-size:10px;letter-spacing:.08em;color:#476b59}
+.page-form .after-flow li+li::before{content:"";position:absolute;left:-5px;top:22px;width:7px;height:7px;border-top:1.5px solid #476b59;border-right:1.5px solid #476b59;transform:rotate(45deg)}
+.page-form:has(input[data-key="recruit"]:checked) .after-flow .only-work,.page-form:has(input[data-key="partner"]:checked) .after-flow .only-work,.page-form:has(input[data-key="other"]:checked) .after-flow .only-work{display:none}
+.page-form:has(input[data-key="recruit"]:checked) .after-flow ol,.page-form:has(input[data-key="partner"]:checked) .after-flow ol,.page-form:has(input[data-key="other"]:checked) .after-flow ol{grid-template-columns:1fr}
+@media (min-width:900px){.page-form .f-card__pic{height:88px}.page-form .f-card__pic img{max-height:88px}.page-form .f-chips--pic{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.page-form .f-card,.page-form .f-card__pic img,.page-form .f-chips--pic .f-chip,.page-form .f-chips--pic .f-chip img{transition:none}}
+.page-form .photo-tips ol{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;padding:6px 8px 6px!important}
+.page-form .photo-tips li{display:block!important;text-align:center;padding:0!important;min-height:0!important;border:0!important;font-size:12.5px;line-height:1.4}
+.page-form .photo-tips li>span{display:block;margin-top:5px}
+/* 巻き仕様：素材の見本を札に */
+.page-form .f-chips--sw .f-chip{align-items:center;padding:6px 10px 6px 8px;border-radius:999px;background:#fffdf7}
+.page-form .f-chips--sw .sw{flex:none;width:24px;height:24px;border-radius:50%;background:#ddd center/cover;box-shadow:inset 0 0 0 1px rgba(18,53,58,.35)}
+.page-form .f-chips--pic.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.page-form .f-chips--pic.c4 .f-chip{font-size:11.5px;padding:12px 3px 8px}
+.page-form .f-q--pic{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.page-form .f-q--pic .q-pic{grid-row:1/3;height:54px;width:auto;display:block}
+.page-form .f-q--pic .f-lb{margin:0 0 4px;align-self:end}
+.page-form .f-q--pic .f-chips{align-self:start}

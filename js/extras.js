@@ -221,3 +221,118 @@
   }
   const pre=new Image();pre.src='img/logo-silver.png';
 })();
+
+// ── キャラが生きている：息・ゆれ（CSS）、まばたき（絵の中に入っている）、さわると動く ──
+// 絵は img/chara/mini/名前.webp（まばたき入り）と 名前-still.webp（止まった絵）。
+(()=>{
+  const sel='img[src*="chara/mini/"]';
+  if(!document.querySelector(sel))return;
+  const BLINK=new Set(['fujii-point','fujii-stop','nakagawa-ask','nakagawa-memo','nakagawa-wow','narumi-guide','narumi-lean','lily-thumb','lily-wave','lily-stand']);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    // 「動きを減らす」設定：まばたきしない絵に替えるだけ
+    const fix=u=>u.replace(/chara\/mini\/([a-z-]+?)(-still)?\.webp/,(m,n)=>BLINK.has(n)?'chara/mini/'+n+'-still.webp':m);
+    const swap=()=>{
+      document.querySelectorAll(sel).forEach(i=>{const u=i.getAttribute('src'),v=fix(u);if(u!==v)i.setAttribute('src',v);});
+      document.querySelectorAll('source[srcset*="chara/mini/"]').forEach(s=>{const u=s.getAttribute('srcset'),v=fix(u);if(u!==v)s.setAttribute('srcset',v);});
+    };
+    swap();new MutationObserver(swap).observe(document.body,{subtree:true,attributes:true,attributeFilter:['src']});
+    return;
+  }
+  const SIZE={'fujii-nod':[259,719],'fujii-point':[332,720],'fujii-stop':[311,720],'lily-stand':[316,690],'lily-thumb':[317,690],'lily-wave':[335,690],
+    'nakagawa-ask':[289,689],'nakagawa-memo':[261,690],'nakagawa-wow':[294,690],'narumi-guide':[392,767],'narumi-lean':[337,770],'narumi-thumb':[323,769]};
+  const POSES={fujii:['point','stop','nod'],nakagawa:['ask','wow','memo'],narumi:['guide','lean','thumb'],lily:['thumb','wave','stand']};
+  // さわるたびに、ちがう動き：[動き, 長さms, 出すマーク]
+  const SEQ=[['hop',720,'note'],['pose',460,'bang'],['shake',640,'sweat'],['spin',860,'spark'],['tilt',1050,'question'],['pose',460,'bulb'],['big',950,'note']];
+  const file=n=>'img/chara/mini/'+n+'.webp';
+  const nameOf=img=>((img.currentSrc||img.src||'').match(/chara\/mini\/([a-z]+)-([a-z]+)/)||[]).slice(1);
+  const hostOf=img=>img.closest('.talk-face')||img;
+  const busy=new WeakSet(),taps=new WeakMap(),held=new WeakMap(),steps=new WeakMap(),seen=new Set(),warm=new Set();
+  let emoReady=false;
+  function preload(who,cur){
+    if(!emoReady){emoReady=true;['note','bang','sweat','spark','question','bulb'].forEach(k=>{new Image().src='img/art/emo-'+k+'.webp';});}
+    if(warm.has(who)||!POSES[who])return;warm.add(who);
+    POSES[who].forEach(p=>{if(p!==cur)new Image().src=file(who+'-'+p);});   // 今出ている絵は取り直さない
+  }
+  function emote(host,kind){
+    const r=host.getBoundingClientRect(),e=new Image();
+    e.className='chara-emo';e.alt='';e.setAttribute('aria-hidden','true');e.src='img/art/emo-'+kind+'.webp';
+    const x=Math.max(4,Math.min(document.documentElement.clientWidth-42,r.left+r.width*.62));
+    e.style.left=(x+scrollX)+'px';e.style.top=(r.top+scrollY-30)+'px';
+    e.onerror=()=>e.remove();e.addEventListener('animationend',()=>e.remove());
+    document.body.append(e);
+  }
+  // 画面で本当に見えているか（上に張り付く3Dの枠などの下に、かくれていないか）
+  function shown(host){
+    const r=host.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return !!e&&(e===host||host.contains(e));
+  }
+  function play(host,kind,ms){
+    busy.add(host);host.classList.add('act-'+kind);host.classList.toggle('chara-up',shown(host));
+    setTimeout(()=>{host.classList.remove('act-'+kind,'chara-up');busy.delete(host);},ms+30);
+  }
+  // 小さな動き（ひとりでに動く時・ポーズがもどる時）。さわられたら、すぐゆずる
+  const soft=new WeakMap();
+  function hush(host){const k=soft.get(host);if(!k)return;clearTimeout(k.t);host.classList.remove(k.c,'chara-up');soft.delete(host);}
+  function nudge(host,kind,ms){
+    if(busy.has(host))return;hush(host);
+    if(!shown(host))return;
+    const c='act-'+kind;host.classList.add(c,'chara-up');
+    soft.set(host,{c,t:setTimeout(()=>{host.classList.remove(c,'chara-up');soft.delete(host);},ms+30)});
+  }
+  // 一時的に、同じキャラの別のポーズへ。少ししたら元にもどす
+  function restore(img){
+    const k=held.get(img);if(!k)return;held.delete(img);clearTimeout(k.timer);img.style.marginInline='';
+    if(!(img.getAttribute('src')||'').endsWith(k.now))return;   // ほかの仕組みが絵を替えていたら、そのままにする
+    k.srcs.forEach(([s,v])=>s.setAttribute('srcset',v));
+    if(k.w)img.setAttribute('width',k.w);if(k.h)img.setAttribute('height',k.h);
+    if(k.cw){img.style.setProperty('--cast-width',k.cw);img.style.setProperty('--cast-height',k.ch);}
+    img.setAttribute('src',k.src);
+  }
+  function pose(img){
+    const step=(steps.get(img)||0)+1;steps.set(img,step);
+    restore(img);
+    const [who,cur]=nameOf(img);if(!who||!POSES[who])return;
+    const others=POSES[who].filter(p=>p!==cur),next=who+'-'+others[(step-1)%others.length],[w,h]=SIZE[next];
+    const pic=img.parentElement.tagName==='PICTURE'?img.parentElement:null;
+    const k={step,now:file(next),src:img.getAttribute('src'),w:img.getAttribute('width'),h:img.getAttribute('height'),
+      cw:img.style.getPropertyValue('--cast-width'),ch:img.style.getPropertyValue('--cast-height'),
+      srcs:pic?[...pic.querySelectorAll('source')].map(s=>[s,s.getAttribute('srcset')]):[]};
+    const wide=()=>parseFloat(getComputedStyle(img).width)||img.offsetWidth,w0=wide();
+    k.srcs.forEach(([s])=>s.setAttribute('srcset',k.now));
+    img.width=w;img.height=h;
+    if(k.cw){img.style.setProperty('--cast-width',w);img.style.setProperty('--cast-height',h);}
+    img.src=k.now;
+    if(!img.closest('.talk-face')){const d=(w0-wide())/2;if(d)img.style.marginInline=d+'px';}   // まわりの文字を動かさない
+    k.timer=setTimeout(()=>{restore(img);nudge(hostOf(img),'pop',460);},2600);
+    held.set(img,k);
+  }
+  function react(img){
+    const host=hostOf(img);if(busy.has(host))return;
+    hush(host);
+    const n=taps.get(host)||0;taps.set(host,n+1);
+    const [kind,ms,emo]=SEQ[n%SEQ.length];
+    preload(...nameOf(img));
+    if(kind==='pose'){pose(img);play(host,'pop',ms);}else play(host,kind,ms);
+    emote(host,emo);
+  }
+  const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{
+    e.target.classList.toggle('rest',!e.isIntersecting);
+    if(e.isIntersecting){seen.add(e.target);}else seen.delete(e.target);
+  }),{rootMargin:'60px'}):null;
+  document.querySelectorAll(sel).forEach(img=>{
+    const host=hostOf(img);
+    img.classList.add('chara');img.draggable=false;img.style.setProperty('--cd',(-Math.random()*6).toFixed(2)+'s');
+    host.classList.add('chara-host');
+    host.addEventListener('click',()=>react(img));
+    if(io){img.classList.add('rest');io.observe(img);}
+  });
+  // さわっていなくても、ときどき小さく動く（見えている子を、ひとりだけ）
+  function fidget(){
+    setTimeout(fidget,5200+Math.random()*4200);
+    if(document.hidden)return;
+    const pool=[...seen].filter(i=>i.isConnected&&!busy.has(hostOf(i)));if(!pool.length)return;
+    const img=pool[Math.floor(Math.random()*pool.length)],kind=Math.random()<.5?['tilt',1050]:['nod',700];
+    nudge(hostOf(img),kind[0],kind[1]);
+  }
+  setTimeout(fidget,3800);
+})();

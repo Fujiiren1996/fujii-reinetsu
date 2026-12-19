@@ -208,7 +208,11 @@ body footer p,body footer nav a,body .foot nav a,body footer .social-foot,body f
 body footer nav a:hover,body footer .social-foot:hover{color:#fff}
 
 /* ============ 背景：管の断面のような丸が、ゆっくり流れる ============ */
-.drift{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;contain:strict}
+/* 丸は「背景のすぐ上、文字や絵の下」を流れる（12/19 社長の指示）。丸を1の高さに置き、各欄の中身を2の高さに上げる */
+.drift{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;contain:strict}
+:where(main>section>*,main>nav>*,main>div>*,main>p,body>footer>*){position:relative;z-index:2}
+/* 表紙は中で重なりを閉じている（isolation）ので、欄ごと丸より上に置く。表紙の中に丸は出ない */
+main>:where(section,nav,div):where(.coverplate,.workhead,.book-cover){z-index:2}
 .drift i{position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;will-change:transform;
  transform:translate3d(var(--x0),112vh,0)}
 .drift i.soft{background:radial-gradient(closest-side,var(--c) 0,var(--c) 38%,transparent 100%)}

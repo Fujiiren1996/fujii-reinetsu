@@ -141,7 +141,7 @@
     const coverItem=MaterialBook.items.find(m=>m.id===spec.cover);
     if(spec.stage>=2&&spec.cover!=='none')check('w_spec',lists.cover[coverItem.base]);
     const notes=spec.type==='square'?['鋲：'+InsulationSpec.pinNames[spec.pins]]:[];
-    if(spec.stage>=2&&coverItem&&coverItem.base!==coverItem.id)notes.push('外装：'+InsulationSpec.coverShort[spec.cover]);
+    if(spec.stage>=2&&coverItem&&coverItem.base!==coverItem.id)notes.push('外装：'+InsulationSpec.coverShort[spec.cover]+(spec.cover==='algcc'?'・'+MaterialBook.foilColors[spec.foil][0]:''));
     if(spec.stage>=1&&spec.core==='gcb')notes.push('保温材：'+lists.core.gcb);
     if(spec.stage>=3){
       if(['hex','white'].includes(spec.finish)){$('w_mesh').value=lists.finish[spec.finish];if(spec.finish==='white')notes.push('カラー金網の色：'+MaterialBook.netColors[spec.net][0]);}

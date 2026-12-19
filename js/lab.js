@@ -28,7 +28,7 @@
     const pieces=[outline(r,s.type==='pipe'?'#5e302c':'#b9c2c4'),outline(r-3,'#23383b')];
     const ring=(th,color,dash='')=>{pieces.push(outline(r+th/2,'none',color,th,dash));r+=th;};
     if(s.stage>=1)ring(Number(s.thickness),get(s.core).color);
-    if(s.stage>=2&&s.cover!=='none')ring(2.2,get(s.cover).color);
+    if(s.stage>=2&&s.cover!=='none')ring(2.2,s.cover==='algcc'?MaterialBook.foilColors[s.foil][1]:get(s.cover).color);
     const net=['hex','white'].includes(s.finish),metal=s.stage===3&&!net;
     if(s.stage===3)ring(net?2:3,s.finish==='paint'?MaterialBook.colors[s.color][1]:s.finish==='white'?MaterialBook.netColors[s.net][1]:get(s.finish).color,net?'3 2':'');
     if(square&&s.pins!=='off'&&!metal){
@@ -82,7 +82,7 @@
     const voice=$('labVoice');
     if(voice){
       const core=s.core==='none'?'下地だけを見てください。':s.core==='gcb'?'黒いガラスクロスを貼った、グラスウールの板です。':api.lists.core[s.core]+'を'+s.thickness+'mm巻きます。';
-      const cover={none:'外装を外すと保温材が見えます。',alk:'ALKの細いしわを見てください。',algc:'ALGCは格子が浮いています。',paper:'難燃原紙は銀の面が張っています。',alkb:'黒いALKです。つやのある黒です。',alkbm:'黒いALKの、つや消しです。',algcb:'黒いALGCです。織り目の格子が見えます。',algcbm:'黒いALGCの、つや消しです。'}[s.cover];
+      const cover={none:'外装を外すと保温材が見えます。',alk:'ALKの細いしわを見てください。',algc:'ALGCは格子が浮いています。',algcc:'色を焼き付けたALGCです。'+MaterialBook.foilColors[s.foil][0]+'です。',paper:'難燃原紙は銀の面が張っています。',alkb:'黒いALKです。つやのある黒です。',alkbm:'黒いALKの、つや消しです。',algcb:'黒いALGCです。織り目の格子が見えます。',algcbm:'黒いALGCの、つや消しです。'}[s.cover];
       const finish={
         none:'仕上げを外して内側を見ます。',
         paint:MaterialBook.colors[s.color][0]+'の板金をかぶせます。',
@@ -99,7 +99,7 @@
     const baseId={pipe:'water',round:'spiral',square:'duct'}[s.type];
     const rows=[[baseId,kind]];
     if(stage>0)rows.push([s.core,api.lists.core[s.core]+' '+s.thickness+'mm']);
-    if(stage>1&&s.cover!=='none')rows.push([s.cover,api.coverShort[s.cover]]);
+    if(stage>1&&s.cover!=='none')rows.push([s.cover,api.coverShort[s.cover]+(s.cover==='algcc'?'・'+MaterialBook.foilColors[s.foil][0]:'')]);
     if(stage>2)rows.push([s.finish,api.lists.finish[s.finish]+(s.finish==='paint'?'・'+MaterialBook.colors[s.color][0]:s.finish==='white'?'・'+MaterialBook.netColors[s.net][0]:'')]);
     const chips=rows.map(([id,label])=>{
       const m=MaterialBook.items.find(item=>item.id===id),a=document.createElement('a');
@@ -107,6 +107,7 @@
       a.setAttribute('aria-label',label+'の素材見本を見る');
       const swatch=document.createElement('i');swatch.style.backgroundImage='url('+m.preview+')';
       if(id==='paint'){swatch.style.backgroundImage='none';swatch.style.backgroundColor=MaterialBook.colors[s.color][1];}
+      if(id==='algcc'){swatch.style.backgroundColor=MaterialBook.foilColors[s.foil][1];swatch.style.backgroundBlendMode='multiply';}
       if(id==='white')swatch.style.backgroundImage='url('+MaterialBook.netPreview(s.net)+')';
       a.append(swatch,document.createTextNode(label));return a;
     });
@@ -126,6 +127,9 @@
     $('labColors').hidden=s.finish!=='paint';
     $('labColorName').textContent=MaterialBook.colors[s.color][0];
     $('labPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.color)));
+    $('labFoilColors').hidden=s.cover!=='algcc';
+    $('labFoilName').textContent=MaterialBook.foilColors[s.foil][0];
+    $('labFoilPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.foil)));
     $('labNetColors').hidden=s.finish!=='white';
     $('labNetName').textContent=MaterialBook.netColors[s.net][0];
     $('labNetPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.net)));
@@ -144,7 +148,7 @@
   function step(next){const old=s.stage;s.stage=next;refresh(next>old?next:0);}
   function forward(){const steps=api.steps(s);step(steps[(steps.indexOf(s.stage)+1)%steps.length]);}
   function back(){const steps=api.steps(s);step(steps[Math.max(0,steps.indexOf(s.stage)-1)]);}
-  const chipName={rubber:'エアロ',gcb:'黒クロス板',alk:'ALK',algc:'ALGC',alkb:'ALK 黒',alkbm:'ALK 黒・つや消し',algcb:'ALGC 黒',algcbm:'ALGC 黒・つや消し',hex:'亀甲金網 16mm',white:'カラー金網 5mm',galv:'ガルバ',silver:'シルバー',cream:'ニュークリーム',ivory:'アイボリー'};
+  const chipName={rubber:'エアロ',gcb:'黒クロス板',alk:'ALK',algc:'ALGC',algcc:'ALGC カラー',alkb:'ALK 黒',alkbm:'ALK 黒・つや消し',algcb:'ALGC 黒',algcbm:'ALGC 黒・つや消し',hex:'亀甲金網 16mm',white:'カラー金網 5mm',galv:'ガルバ',silver:'シルバー',cream:'ニュークリーム',ivory:'アイボリー'};
   for(const el of document.querySelectorAll('[data-pick]')){
     const k=el.dataset.pick;
     if(k==='finish'){
@@ -163,6 +167,12 @@
       b.append(chipName[o.value]||o.text);
       b.addEventListener('click',()=>{if(el.value===o.value&&s.stage>=(k==='cover'?2:k==='finish'?3:1))return;el.value=o.value;el.dispatchEvent(new Event('change'));});
       row.append(b);
+      if(o.value==='algcc'){
+        const box=document.createElement('div');box.id='labFoilColors';box.className='paint-picker';
+        box.innerHTML='<div class="paint-palette" id="labFoilPalette" role="group" aria-label="ALGCの色"></div><output id="labFoilName"></output>';
+        row.append(box);MaterialBook.palette(box.firstChild,s.foil,foil=>{s.foil=foil;s.stage=Math.max(s.stage,2);refresh();},MaterialBook.foilColors,false);
+        box.firstChild.append(box.lastChild);
+      }
       if(o.value==='white'){
         const box=document.createElement('div');box.id='labNetColors';box.className='paint-picker';
         box.innerHTML='<div class="paint-palette" id="labNetPalette" role="group" aria-label="カラー金網の色"></div><output id="labNetName"></output>';

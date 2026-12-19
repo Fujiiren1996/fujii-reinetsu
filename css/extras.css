@@ -257,7 +257,7 @@ html.pt-in::after{content:"";animation:pt-gone .45s linear 3.2s forwards}
 @media(prefers-reduced-motion:reduce){.pt-cover,html.pt-in::after{display:none!important}.tapfx{display:none}.tp{scale:1}.tp.tp-inv{filter:none}}
 
 /* カラー金網の色えらび（カラー鉄板の色えらびと同じ見た目にそろえる） */
-#labNetName{align-self:center;margin-inline-start:4px;font-size:13px}
+#labNetName,#labFoilName{align-self:center;margin-inline-start:4px;font-size:13px}
 
 /* ── 「なぜ、巻くのか。」：中川が聞く → 絵 → 藤井が答える → 中川が返す、の会話にする（12/19 社長の指示） ── */
 .page-index .lesson .exchange.talk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}

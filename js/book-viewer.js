@@ -102,7 +102,13 @@
   }
   function netColor(material,key){ // カラー金網：白い線の見本に、選んだ色をのせる
     const c=book.netColors[key]||book.netColors.white;
-    material.color.set(key==='white'||!book.netColors[key]?'#ffffff':c[1]);material.roughness=c[2]??.49;
+    const plain=key==='white'||!book.netColors[key];
+    material.color.set(plain?'#ffffff':c[1]);if(!plain)material.color.multiplyScalar(.87); // 線の絵は少し明るく描かれるので、その分だけ色を落として見本の色に合わせる
+    material.roughness=c[2]??.49;if(!plain)material.envMapIntensity=.5; // 色つきは、まわりの白い映り込みを弱めて、色をはっきり出す
+  }
+  function foilColor(material,key){ // 着色ALGC：白い織り目の見本に、選んだ色をのせる。塗った面なので、金属の照りは弱い
+    const c=book.foilColors[key]||book.foilColors.cream;
+    material.color.set(c[1]);material.metalness=.16;material.roughness=.42;
   }
   function paintColor(material,key){
     const [,hex,matte]=book.colors[key]||book.colors.silver;
@@ -213,7 +219,7 @@
       const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.computeVertexNormals();
       const mat=isRock?cutRock:cutRubber;parent.add(new T.Mesh(geo,mat));
     }
-    async function choose(m,thickness,accept=()=>true,color="silver",net="white"){
+    async function choose(m,thickness,accept=()=>true,color="silver",net="white",tint="cream"){
       const request=++generation;
       const [asset,foil]=await Promise.all([cached(m.id),m.group==='金網'?cached('alk'):m.id==='gcb'?cached('glass'):null]);
       if(request!==generation||!alive||!accept())return;
@@ -227,6 +233,7 @@
       if(m.base!==m.id)asset.material.envMapIntensity=m.roughness>.6?.24:.72;
       if(m.id==='paint')paintColor(asset.material,color);
       if(m.id==='white')netColor(asset.material,net);
+      if(m.id==='algcc')foilColor(asset.material,tint);
       const common={mat:asset.material,tile:m.sizeMM,square};
       const ring=(a,b,r,inner,mat,more={})=>sleeve(g,{a,b,r,inner,mat,square,...more});
       const isCore=m.group==='保温材';
@@ -312,7 +319,7 @@
       if(baseId!==materialId||!current)await choose(byId.get(baseId),20,()=>version===rigVersion);
       if(version!==rigVersion||!alive||!current)return;
       if(anim&&rig)rig.update(1);
-      const assets=Object.fromEntries(mats);if(assets.paint)paintColor(assets.paint,spec.color);if(assets.white)netColor(assets.white,spec.net);
+      const assets=Object.fromEntries(mats);if(assets.paint)paintColor(assets.paint,spec.color);if(assets.white)netColor(assets.white,spec.net);if(assets.algcc)foilColor(assets.algcc,spec.foil);
       const old=rig?.group;
       rig=window.buildInsulation(current,spec,assets,sleeve,fibres,cutMarks,old,animateLayer,{rim,capWhite,capSilver,capBlack,plate,plateBlack,backing,overlap,coverPins});
       assembled={...spec};dripLevel=spec.stage===0?1:0;

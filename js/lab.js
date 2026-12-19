@@ -140,7 +140,7 @@
   function step(next){const old=s.stage;s.stage=next;refresh(next>old?next:0);}
   function forward(){const steps=api.steps(s);step(steps[(steps.indexOf(s.stage)+1)%steps.length]);}
   function back(){const steps=api.steps(s);step(steps[Math.max(0,steps.indexOf(s.stage)-1)]);}
-  const chipName={rubber:'エアロ',gcb:'黒ウール',alk:'ALK',algc:'ALGC',alkb:'ALK 黒',alkbm:'ALK 黒・つや消し',algcb:'ALGC 黒',algcbm:'ALGC 黒・つや消し',hex:'亀甲金網 16mm',white:'白い金網 5mm',galv:'ガルバ',silver:'シルバー',cream:'ニュークリーム',ivory:'アイボリー'};
+  const chipName={rubber:'エアロ',gcb:'黒クロス板',alk:'ALK',algc:'ALGC',alkb:'ALK 黒',alkbm:'ALK 黒・つや消し',algcb:'ALGC 黒',algcbm:'ALGC 黒・つや消し',hex:'亀甲金網 16mm',white:'白い金網 5mm',galv:'ガルバ',silver:'シルバー',cream:'ニュークリーム',ivory:'アイボリー'};
   for(const el of document.querySelectorAll('[data-pick]')){
     const k=el.dataset.pick;
     if(k==='finish'){

@@ -1,0 +1,137 @@
+/* The three ways into the site share the same visual language as the illustrated guides. */
+.coverplate .cover-inner {
+  height: auto;
+  min-height: 440px;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding-block: 40px;
+}
+.coverplate .cover-label, .coverplate .cover-foot { position: relative; inset: auto; }
+.coverplate .cover-inner h1 { margin: 0; font-size: clamp(44px, 5.8vw, 85px); }
+.coverplate h1 span { display: block; white-space: nowrap; animation: none; }
+.guide-intro { position: relative; z-index: 2; color: #eef1dc; line-height: 1.8; }
+.coverplate .specimen-disc { width: min(47vw, 570px); right: 4%; }
+.guide-doors { background: #f6f4e9; border-bottom: 1px solid #b6bfae; }
+.guide-doors .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 16px; gap: 12px; }
+.guide-doors a {
+  display: grid; grid-template-columns: 41% minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  color: #163e37; background: #e5ecdb; padding: 10px; border-radius: 3px 20px 3px 3px; text-decoration: none;
+}
+.guide-doors a:nth-child(2) { background: #e9e5d6; }
+.guide-doors a:nth-child(3) { background: #e0e9e5; }
+.guide-doors a:hover, .guide-doors a:focus-visible { outline: 2px solid #55784f; outline-offset: -2px; }
+.guide-doors img { display: block; width: 100%; height: 112px; object-fit: contain; }
+.guide-doors strong { display: block; font: 700 clamp(17px, 1.6vw, 24px)/1.45 var(--serif); word-break: keep-all; }
+.guide-doors small { display: block; font-weight: 700; font-size: 12px; }
+.guide-doors i { align-self: end; font-style: normal; }
+.trust-band { padding: clamp(32px, 5vw, 70px) 0; background: #e2e9d9; }
+.trust-band p, .client-trust .person p, .order-brief p { margin: 0; }
+.pending { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding-block: 8px; font: 700 15px/1.55 var(--sans); }
+.pending img { width: 42px; height: 44px; object-fit: contain; display: block; }
+.pending small { display: block; font-size: 12px; color: #525e4d; }
+.guide-plate, .growth, .mentor-guide { background: #f4f2e6; color: #193f37; border-top: 2px solid #476b59; }
+.guide-plate { margin: 16px 0; padding: 10px 14px; }
+.guide-plate figcaption, .service-path > small, .growth figcaption, .mentor-guide small {
+  display: block; color: #4f6556; font: 700 12px/1.6 var(--sans); letter-spacing: .08em;
+}
+.guide-plate ol, .guide-list { list-style: none; padding: 0; margin: 0; }
+.guide-plate ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.guide-plate li { text-align: center; font-weight: 700; }
+.guide-plate img, .guide-list img, .growth figure img, .mentor-guide img {
+  display: block; width: 100%; height: 124px; object-fit: contain;
+}
+.stage-guide { margin: 0 0 clamp(25px, 4vw, 50px); }
+.stage-guide .jump { color: #e1efb4; }
+.stage-guide p { color: #f4f4e5; }
+.guide-plate.pair ol { grid-template-columns: 1fr 1fr; }
+.guide-plate.pair li + li { border-left: 1px solid #c2c8b8; }
+.service-list article.case-guide { grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.case-guide h3, .case-guide > div { grid-column: 1/-1; }
+.case-guide .guide-plate { aspect-ratio: auto; margin: 0; align-self: center; }
+.free-lead { padding: 12px 0 5px; }
+.free-lead strong { font: 700 clamp(21px, 3vw, 36px)/1.4 var(--serif); }
+.free-lead small { display: block; font-size: 13px; }
+.free-lead p { margin: 8px 0; }
+.client-trust h2, .photo-guide h2 { margin-bottom: 20px; }
+.free-frame { background: #f1f3e6; border: 2px solid #547557; padding: clamp(12px, 2.4vw, 28px); }
+.free-frame > h3 { color: #234e3d; margin: 0; }
+.free-frame > h3 small { display: inline-block; font: 500 14px var(--sans); }
+.guide-list li { display: grid; grid-template-columns: minmax(156px, 36%) 1fr; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #bbc7b7; }
+.guide-list { margin: 10px 0; }
+.guide-list li img { height: 106px; }
+.guide-list li small { color: #527357; font-weight: 700; }
+.guide-list li h3, .guide-list li p { margin: 0; }
+.build-step { padding-inline: clamp(14px, 2.4vw, 30px); }
+.comic-return { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; align-items: center; }
+.comic-return .button { background: #d8ecab; color: #143e36; }
+.comic-return .jump { color: #fcfae9; }
+.insta .insta-cta { width: fit-content; min-height: 44px; margin-top: 3px; padding: 5px 0; background: transparent; color: #ebeedd; text-decoration: underline; text-underline-offset: .3em; font-size: 13px; }
+.order-brief { grid-column: 1/-1; margin: 0; }
+.order-brief > div { display: grid; grid-template-columns: minmax(6em, 20%) 1fr; gap: 10px; border-top: 1px solid #a7b6a3; padding: 10px 0; }
+.order-brief dt { font-weight: 700; }
+.order-brief dd { margin: 0; }
+.order-brief .pending { margin: 4px 0 0; }
+.compact-compare .section-title h2 { font-size: clamp(21px, 3vw, 32px); }
+.works-index a small { display: block; font: 500 12px var(--sans); color: #d7e4b8; }
+.work-help { padding-block: 18px; }
+.mentor-guide, .growth { display: grid; grid-template-columns: 45% 1fr; gap: clamp(14px, 3vw, 38px); align-items: center; margin: 14px 0 24px; padding: 20px; }
+.mentor-guide img, .growth figure img { height: auto; max-height: 292px; }
+.mentor-guide strong { display: block; font: 700 clamp(18px, 2.7vw, 31px)/1.55 var(--serif); }
+.growth figure { margin: 0; text-align: center; }
+.growth .pay { display: block; }
+.growth .pay p { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; padding: 10px 0; border-top: 1px solid #a4b7a2; }
+.growth .pay b { white-space: nowrap; }
+.growth-detail .pay-note { margin: 6px 0 0; }
+.facts + .button { margin-top: 18px; }
+.send-hint { margin-bottom: 8px; font-weight: 700; }
+@media (max-width: 700px) {
+  .coverplate .cover-inner { min-height: 0; height: auto; padding-block: 23px; gap: 12px; }
+  .coverplate .cover-inner h1 { width: fit-content; font-size: clamp(27px, 7.8vw, 47px); }
+  .coverplate .cover-inner .specimen-disc { width: min(45vw, 250px); top: 46%; bottom: auto; right: -8%; transform: translateY(-50%); }
+  .guide-intro { font-size: clamp(13px, 3.4vw, 17px); margin: 0; }
+  .coverplate .cover-foot { width: fit-content; }
+  .guide-doors .wrap { grid-template-columns: 1fr; gap: 5px; padding-block: 10px; }
+  .guide-doors a { grid-template-columns: 46% 1fr auto; gap: 8px; padding: 6px 10px 6px 0; }
+  .guide-doors img { height: clamp(82px, 24vw, 112px); }
+  .guide-doors strong { font-size: clamp(16px, 4.7vw, 23px); }
+  .guide-doors small { font-size: 11px; }
+  .guide-plate { padding: 8px 0; }
+  .guide-plate figcaption { padding-left: 10px; }
+  .guide-plate:not(.pair) ol { display: block; }
+  .guide-plate:not(.pair) li { display: grid; grid-template-columns: 47% 1fr; align-items: center; gap: 12px; padding: 4px 10px 4px 0; min-height: 69px; text-align: left; }
+  .guide-plate:not(.pair) li + li { border-top: 1px solid #c7cdbe; }
+  .guide-plate:not(.pair) img { height: clamp(76px, 22vw, 110px); }
+  .guide-plate.pair ol { gap: 2px; }
+  .guide-plate.pair img { height: 90px; }
+  .guide-plate.pair li span { font-size: 13px; }
+  .service-list article.case-guide:has(.field) { grid-template-columns: 1fr; }
+  .free-frame { padding: 10px; }
+  .guide-list li { grid-template-columns: 49% 1fr; gap: 6px; padding: 6px 0; }
+  .guide-list li img { height: 86px; }
+  .free-frame > .button { width: 100%; justify-content: space-between; }
+  .growth { grid-template-columns: 1fr; gap: 8px; padding: 12px; }
+  .growth figure img { height: clamp(150px, 45vw, 210px); }
+  .mentor-guide { grid-template-columns: 48% 1fr; padding: 12px 4px; gap: 10px; }
+  .order-brief > div { grid-template-columns: 5em 1fr; }
+  .order-brief .pending { gap: 5px; font-size: 13px; }
+  .order-brief .pending img { width: 29px; height: auto; }
+  .works-index a { line-height: 1.7; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plan-sheet .plan-win { animation: none; }
+}
+@media (max-width: 700px) {
+  .guide-doors img, .guide-plate:not(.pair) img, .guide-plate.pair img, .guide-list li img, .growth figure img { height: auto; }
+  .guide-doors picture, .guide-plate picture, .guide-list picture { display: block; }
+  .growth figure { width: 86%; margin-inline: auto; }
+  .guide-list li > div, .guide-plate li > span, .order-brief dd { min-width: 0; }
+}
+.form-start { margin-block: 6px 0; }
+@media (max-width: 700px) {
+  .guide-list li { grid-template-columns: 50% minmax(0, 1fr); }
+}
+.coverplate.opened h1 span { animation: none; }
+@media (max-width: 700px) {
+  .coverplate .guide-intro { max-width: 64%; }
+}

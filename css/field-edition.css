@@ -1,0 +1,99 @@
+/* 現場の三工程。写真と動詞を一枚の見開きに納める。 */
+.hands-hero{background:#322e26;color:#fff9e9;padding:clamp(24px,4vw,56px) 0}
+.hands-hero .over,.hands-hero .lead,.hands-hero .jump,.plan-hero .lead,.fault-hero .lead{color:inherit}
+.hands-hero .contact-print{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:18px 0 22px}
+.contact-print figure{position:relative;margin:0;isolation:isolate;overflow:hidden}
+.contact-print img{display:block;width:100%;height:clamp(230px,28vw,430px);object-fit:cover;object-position:50% 52%}
+.contact-print figure:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#171b16bc);z-index:0}
+.contact-print figcaption{position:absolute;bottom:4%;left:7%;font:700 clamp(34px,5.5vw,82px)/1.12 var(--serif);z-index:1}
+.hands-hero h1,.plan-hero h1,.fault-hero h1{font:700 clamp(38px,5vw,78px)/1.16 var(--serif);letter-spacing:-.04em;margin:.25em 0}
+.hands-hero .button,.fault-hero .button,.plan-hero .button{background:#193e36;color:white}.hands-hero .button{background:#e3eab4;color:#263b32}
+@media(max-width:700px){
+ .hands-hero .contact-print{grid-template-columns:1fr;margin:13px 0 18px;gap:3px}
+ .contact-print figure{height:clamp(78px,14svh,146px)}.contact-print img{height:100%;object-position:50% 53%}
+ .contact-print figure:nth-child(1) img{object-position:50% 56%}.contact-print figure:nth-child(3) img{object-position:50% 48%}
+ .contact-print figure:after{inset:0;background:linear-gradient(90deg,#181c16bb,transparent 65%)}
+ .contact-print figcaption{left:5%;bottom:12%;font-size:clamp(34px,11vw,52px)}
+ .hands-hero h1{font-size:clamp(30px,8.5vw,43px)}
+}
+/* 工事の相談。管と外板がどう変わるかを線で読む。 */
+.fault-hero{background:#e6e4d6;color:#213b36;padding:clamp(30px,5vw,78px) 0}
+.fault-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;overflow:hidden}
+.fault-pair span{display:flex;align-items:flex-start;flex-direction:column;background:#21454b;color:#e6f3f0;padding:clamp(16px,3vw,40px);overflow:hidden}
+.fault-pair span+span{background:#e3d3b8;color:#443e2d}
+.fault-pair svg{width:min(100%,390px);align-self:flex-end;margin-top:10px}
+.fault-hero .jump,.plan-hero .jump{color:inherit}.fault-hero .actions,.hands-hero .actions,.plan-hero .actions{gap:14px 22px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:650px){.fault-pair{grid-template-columns:1fr}.fault-pair span{flex-direction:row;align-items:center;min-height:122px;gap:0;font-size:clamp(29px,8.8vw,44px);white-space:nowrap}.fault-pair svg{width:40%;margin:0 -8% 0 auto;align-self:center}}
+/* 元請けの工程図。枝分かれする線と、一つの窓口へ収まる線。 */
+.plan-hero{color:#203f37;background-color:#eff0e4;background-image:linear-gradient(#385e4710 1px,transparent 1px),linear-gradient(90deg,#385e4710 1px,transparent 1px);background-size:22px 22px;padding:clamp(32px,6vw,84px) 0}
+.plan-grid{display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:20px 5%}.plan-grid .actions{grid-column:1/-1}
+.plan-sheet{display:grid;grid-template-columns:1fr 1fr;border-block:2px solid #31574c;background:#faf9ed;box-shadow:5px 6px 0 #30534720}
+.plan-sheet figure{padding:clamp(12px,2.5vw,30px) 8px;margin:0;text-align:center}
+.plan-sheet figure+figure{background:#20453d;color:#edf3cd}
+.plan-sheet figcaption{font-size:clamp(12px,1.4vw,19px);font-weight:700;white-space:nowrap;margin-bottom:26px}
+.plan-sheet strong,.plan-sheet b{border:1px solid currentColor;padding:.32em .6em;display:inline-block;border-radius:3px}
+.plan-sheet svg{display:block;width:100%;height:60px;stroke:currentColor;stroke-width:1.8;fill:none}.plan-sheet figure>div{display:flex;justify-content:space-evenly}
+@media(max-width:700px){.plan-grid{grid-template-columns:1fr}.plan-grid .actions{margin-top:0}.plan-hero h1{font-size:clamp(38px,10vw,52px)}}
+/* 写真そのものを表紙に。索引は画面下の余白に続く。 */
+body.page-works .workhead{display:grid;min-height:clamp(430px,73svh,760px);grid-template-columns:1fr;color:white;background:#182e29;isolation:isolate}
+.workhead .work-lead,.workhead .wrap{grid-area:1/1}
+body .workhead .work-lead{position:absolute;inset:0;margin:0;border:0;border-radius:0;min-height:0;z-index:-1}
+.workhead .work-lead img{width:100%;height:100%;object-fit:cover;object-position:center 53%}
+.workhead .work-lead:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#061a18ed,transparent 59%)}
+.workhead .work-lead figcaption{display:none}
+body .workhead .wrap{align-self:end;padding:clamp(20px,5vw,75px);color:#fffce8}.workhead h1{max-width:8em;font-size:clamp(42px,8vw,116px);line-height:1.1}
+.works-index{display:flex;flex-wrap:wrap;justify-content:center;gap:0;background:#163c36;color:#fffbe9}.works-index a{padding:13px 15px;font-size:14px;color:inherit}
+@media(max-width:700px){.works-index{display:grid;grid-template-columns:1fr 1fr}.works-index a{border:1px solid #ffffff25}.page-works .workhead{min-height:66svh}}
+/* 見本帳は実際の箔と網を重ねた表紙。ラベルから見本へ移動できる。 */
+body.book .book-cover{display:grid;grid-template-columns:1fr;align-content:end;isolation:isolate;position:relative;min-height:clamp(420px,70svh,730px);color:#1a372f;background:#aeb6ac url(../img/materials/alk/flat.webp) center/430px}
+.book-cover .surface-stack{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.surface-stack i{position:absolute;inset:-25% -20% 16% 31%;transform:rotate(-14deg);background:url(../img/materials/hex/flat.webp) center/185px,linear-gradient(105deg,#254a4233,#192a2e66),url(../img/materials/alk/flat.webp) center/350px;border-bottom:3px solid #e5e9dc;box-shadow:0 12px 26px #253c325c}
+body.book .book-cover .cover-copy{margin:clamp(18px,4vw,64px);max-width:fit-content;background:#f4f1df;color:#17362e;padding:clamp(18px,3vw,42px);border-left:6px solid #536d57;box-shadow:2px 5px 15px #18271d36}
+body.book .book-cover h1{font-size:clamp(38px,7vw,92px);line-height:1.1}.book-cover h1 span{margin:.4em 0;color:#466154;font-size:.35em}.book-cover .book-sections{flex-wrap:wrap}.book-cover .book-sections a,.book-cover a.jump{color:#244638;border-color:#677569}
+body.page-form .formhead{background:#faf8f1;color:#203b35;padding:clamp(24px,4vw,54px) 0 12px}
+body.page-form .formhead:before,body.page-form .formhead:after{content:none}
+body .formhead .form-steps,body .formhead .form-steps span{color:#3c5148}.formhead .form-steps{border-color:#aeb7a8}.page-form .formsection{padding-top:20px}
+/* トップの折り目、数字と施工写真。模型の貼り付き領域には装飾を重ねない。 */
+.page-index .lesson{background:linear-gradient(105deg,#fcf9edee 32%,#f4f0dff6),url(../img/materials/paper/flat.webp) center/340px;border-bottom:8px solid #aeb3a5;border-radius:0 0 9% 0 / 0 0 35px 0}
+.page-index .compare-section{position:relative;background:#e4e8d9;padding-bottom:clamp(70px,9vw,140px);border-radius:0 0 38% 0 / 0 0 34px 0}
+body.page-index .numbers{gap:clamp(6px,2vw,30px);margin-block:28px 35px}
+body.page-index .numbers dd{margin:0;font:600 clamp(56px,12vw,164px)/1.12 var(--serif);letter-spacing:-.07em;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.page-index .numbers dd small{font-size:.32em}.page-index .numbers dt{font-weight:700}.page-index .numbers>div{border-top:1px solid #738774}
+.page-index .numbers dd:first-letter{letter-spacing:-.075em}
+body.page-index .numbers>div:first-child dd{font-size:clamp(44px,9vw,140px)}
+.field-gallery{background:#faf6eb}.field-gallery .cardgrid{display:grid;grid-template-columns:1.35fr .85fr;gap:18px 24px}.field-gallery .workcard:first-child{grid-row:span 2}
+.field-gallery .workcard{position:relative;margin:0;border:0}.field-gallery .workcard figure{height:100%;margin:0}.field-gallery .workcard img{display:block;width:100%;height:100%;object-fit:cover}
+.field-gallery .workcard>a{display:block;height:100%}.field-gallery .workcard>div{position:absolute;inset:auto 0 0;padding:40px 16px 13px;background:linear-gradient(transparent,#0d2724e8);color:white}
+.field-gallery .workcard h3{color:inherit}.field-gallery .workcard h3 a{color:inherit}.field-gallery .workcard{height:200px}.field-gallery .workcard:first-child{height:418px}
+.field-gallery .strip-controls{display:none}
+@media(max-width:700px){
+ body.page-index .numbers dd{font-size:clamp(60px,19vw,86px)}body.page-index .numbers>div:first-child dd{font-size:clamp(36px,10.8vw,50px);align-self:end}body.page-index .numbers>div{justify-content:end}
+ .field-gallery .cardgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#8c9b88 transparent;padding-bottom:8px}
+ .field-gallery .workcard,.field-gallery .workcard:first-child{height:clamp(245px,76vw,335px);flex:0 0 84%;scroll-snap-align:start}.field-gallery .workcard:nth-child(2){align-self:end;height:clamp(215px,66vw,290px)}
+ .field-gallery .strip-controls:not([hidden]){display:flex;justify-content:flex-end;gap:6px}.strip-controls button{width:44px;height:44px;border:1px solid #85968b}.strip-controls button:disabled{opacity:.3}
+}
+.manga p:not(.over){max-width:32em;text-wrap:balance;line-height:1.9;margin:.65em 0}.lead,.spread p,.section-title p,.facts dd,.workcard p{ text-wrap:pretty}
+/* 計測値の下に見えている素材ボタンにも指が届く。 */
+.debug-panel{pointer-events:none;max-width:calc(100vw - 16px)}.debug-panel button,.debug-toggle{pointer-events:auto;min-width:44px;min-height:44px}
+
+body.book .book-cover .cover-copy a.jump{color:#183c32}
+body.book .book-cover .cover-copy h1 span{display:block;margin:.5rem 0 0}
+body.page-index .numbers{grid-template-columns:1.45fr 1fr 1fr}
+body.page-index .numbers>div:first-child dd{font-size:clamp(60px,12vw,164px);align-self:start}
+.manga .cast-credit{font-size:.85rem;font-weight:700;color:#415b50}
+@media(max-width:700px){
+ body.page-index .numbers{grid-template-columns:1.45fr 1fr 1fr}
+ body.page-index .numbers dd,body.page-index .numbers>div:first-child dd{font-size:clamp(48px,16.5vw,72px)}
+ .page-index .numbers dd small{font-size:.30em}
+}
+@media(max-width:700px){
+ .page-index .lesson{border-bottom-right-radius:38% 34px}
+ .page-index .lesson .exchange{border-top:0;border-left:2px solid #b5ac87;padding:16px 0 18px 16px;margin-left:5px;position:relative}
+ .page-index .lesson .exchange:before{content:"";position:absolute;left:-6px;top:34px;width:10px;height:10px;border:2px solid #5e705d;border-radius:50%;background:#e0d0a1}
+ .page-index .lesson .role-picture{justify-content:start;gap:18px}
+ .page-index .compare-section .stack-table tr{background:transparent;border:0;border-top:1px solid #859487;margin:0;padding:15px 0 18px}
+ .page-index .compare-section .stack-table tr th,.page-index .compare-section .stack-table tr td{padding-inline:0}
+ .page-works .record>.photo{width:calc(100% + var(--gutter));margin-inline-start:calc(-1 * var(--gutter));border-bottom-right-radius:48px}
+ .page-works .tint .record>.photo{margin-inline-start:0;border-radius:48px 0 0 0}
+ .page-works .detail-photo{width:85%;margin-left:auto;border-bottom:2px solid #718679}
+}

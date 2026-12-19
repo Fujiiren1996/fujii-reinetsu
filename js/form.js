@@ -1,311 +1,159 @@
-/* 藤井冷熱 お問い合わせフォーム
-   ご用件を選ぶと、その用件の質問だけを出す（ヒアリングシート）。
-   送信は mailto。PDFは作らない。
-   ── PDFをやめた理由 ──
-   mailto は添付ができないので、作ったPDFは藤井冷熱には届かなかった。
-   それなのに送信の瞬間にPDFの保存・表示が割り込み、人によっては
-   そこで止まってしまう。届かないものに一番大事な場面を邪魔させていた。 */
-(function () {
-	'use strict';
-	var ATE = 'fujiireinetu.5054@gmail.com';
-	var d = document;
-	var form = d.getElementById('sheetForm');
-	if (!form) return;
-
-	var $ = function (id) { return d.getElementById(id); };
-	var F = {
-		other: $('purposeOther'), company: $('company'), name: $('name'),
-		email: $('email'), tel: $('tel'), body: $('body')
-	};
-	var sendBtn = $('sendBtn');
-	var barBtn = d.querySelector('.c-sendbar .c-btn');
-	var otherWrap = $('otherWrap');
-	var qSets = [].slice.call(d.querySelectorAll('.f-set--q'));
-
-	/* ── 入力を読む ─────────────────────────── */
-	function purposeRadio() { return form.querySelector('input[name="purpose"]:checked'); }
-	function purposeKey() { var r = purposeRadio(); return r ? r.getAttribute('data-key') : ''; }
-	function purposeValue() {
-		var r = purposeRadio();
-		if (!r) return '';
-		if (r.value === 'その他') {
-			var t = (F.other.value || '').trim();
-			return t ? 'その他（' + t + '）' : 'その他';
-		}
-		return r.value;
-	}
-	function values() {
-		return {
-			purpose: purposeValue(),
-			company: (F.company.value || '').trim(),
-			name: (F.name.value || '').trim(),
-			email: (F.email.value || '').trim(),
-			tel: (F.tel.value || '').trim(),
-			body: (F.body.value || '').trim()
-		};
-	}
-
-	/* 表示中の質問群から「質問：答え」を集める */
-	function answers() {
-		var out = [];
-		qSets.forEach(function (set) {
-			if (set.hidden) return;
-			[].slice.call(set.querySelectorAll('.f-q')).forEach(function (q) {
-				if (q.hidden) return;              // 出していない質問は送らない
-				var label = q.getAttribute('data-q'), val = '';
-				var boxes = q.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked');
-				if (boxes.length) {
-					val = [].slice.call(boxes).map(function (b) { return b.value; }).join('、');
-				} else {
-					var one = q.querySelector('select, input[type="text"]');
-					if (one) val = (one.value || '').trim();
-				}
-				var unit = q.getAttribute('data-unit');   // 「120」→「120 m」
-				if (val && unit) val += ' ' + unit;
-				if (val) out.push([label, val]);
-			});
-		});
-		return out;
-	}
-
-	/* ── ご用件に合わせて質問を出し分ける ───── */
-	function switchSets() {
-		var k = purposeKey();
-		qSets.forEach(function (set) {
-			var on = k && set.getAttribute('data-for').split(' ').indexOf(k) >= 0;
-			set.hidden = !on;
-			// 隠れている質問の答えは送らない（前に選んだものが残らないように消す）
-			if (!on) {
-				[].slice.call(set.querySelectorAll('input[type="checkbox"],input[type="radio"]'))
-					.forEach(function (i) { i.checked = false; });
-				[].slice.call(set.querySelectorAll('select,input[type="text"]'))
-					.forEach(function (i) { i.value = ''; });
-			}
-		});
-	}
-
-	/* ── 枝分かれ ───────────────────────────
-	   data-show="名前=値|値" が付いた質問は、その選択肢が選ばれている
-	   ときだけ出す。たとえば「板金（ラッキング）」を選んだときだけ
-	   「板金の材質」を出す、という具合。
-	   出していない質問の答えは必ず消す。前に選んだものが
-	   メールに紛れ込むのを防ぐため。 */
-	var branches = [].slice.call(form.querySelectorAll('.f-q[data-show]'));
-	function syncBranches() {
-		// 枝の中にさらに枝がある場合があるので、変化がなくなるまで回す
-		for (var pass = 0; pass < 3; pass++) {
-			var moved = false;
-			branches.forEach(function (q) {
-				var c = q.getAttribute('data-show').split('=');
-				var nm = c[0], want = (c[1] || '').split('|');
-				var on = [].slice.call(form.querySelectorAll('input[name="' + nm + '"]:checked'))
-					.some(function (i) { return want.indexOf(i.value) >= 0; });
-				// 親の質問群が隠れているなら、この枝も出さない
-				var set = q.closest('.f-set--q');
-				if (set && set.hidden) on = false;
-				if (q.hidden !== !on) {
-					q.hidden = !on;
-					moved = true;
-					if (!on) {
-						[].slice.call(q.querySelectorAll('input[type="checkbox"],input[type="radio"]'))
-							.forEach(function (i) { i.checked = false; });
-						[].slice.call(q.querySelectorAll('select,input[type="text"]'))
-							.forEach(function (i) { i.value = ''; });
-					}
-				}
-			});
-			if (!moved) break;
-		}
-	}
-
-	/* ── 右の確認カードを更新 ───────────────── */
-	function paint() {
-		syncBranches();
-		var v = values();
-		d.querySelectorAll('#preview dd').forEach(function (dd) {
-			var t = v[dd.dataset.k];
-			dd.textContent = t || '—';
-			dd.classList.toggle('is-empty', !t);
-		});
-		var add = $('previewAdd');
-		if (add) {
-			add.innerHTML = '';
-			answers().forEach(function (a) {
-				var row = d.createElement('div');
-				row.innerHTML = '<dt></dt><dd></dd>';
-				row.querySelector('dt').textContent = a[0];
-				row.querySelector('dd').textContent = a[1];
-				add.appendChild(row);
-			});
-		}
-		var ok = !!v.purpose && !!v.name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email);
-		[sendBtn, barBtn].forEach(function (b) {
-			if (!b) return;
-			b.disabled = false;                       // 押せなくはしない
-			b.classList.toggle('is-wait', !ok);
-			b.setAttribute('aria-describedby', 'sendHint');
-		});
-		var hint = $('sendHint');
-		if (hint) {
-			hint.textContent = ok ? '' : '「ご用件」「お名前」「メールアドレス」が残っています';
-			hint.hidden = ok;
-		}
-		return v;
-	}
-
-	form.addEventListener('input', paint);
-	form.addEventListener('change', function (e) {
-		if (e.target.name === 'purpose') {
-			otherWrap.hidden = e.target.value !== 'その他';
-			if (!otherWrap.hidden) F.other.focus();
-			$('errPurpose').hidden = true;
-			switchSets();
-		}
-		paint();
-	});
-
-	/* ── 入力漏れを知らせる ─────────────────── */
-	function validate() {
-		var v = values(), bad = null;
-		$('errPurpose').hidden = !!v.purpose;
-		if (!v.purpose) bad = bad || d.getElementById('purposeCards');
-		var mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email);
-		[[F.name, $('errName'), !!v.name], [F.email, $('errEmail'), mail]].forEach(function (x) {
-			x[1].hidden = x[2];
-			x[0].classList.toggle('is-bad', !x[2]);
-			if (!x[2]) bad = bad || x[0];
-		});
-		if (bad) {
-			bad.scrollIntoView({ block: 'center', behavior: 'smooth' });
-			if (bad.focus) setTimeout(function () { bad.focus({ preventScroll: true }); }, 350);
-			return null;
-		}
-		return v;
-	}
-
-	/* ── メールの本文 ───────────────────────── */
-	function wide(s) { var w = 0, i; for (i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 2 : 1; return w; }
-	function rows(pairs) {
-		// 項目名の長さをそろえる（いちばん長いものに合わせる）
-		var max = 0;
-		pairs.forEach(function (p) { max = Math.max(max, wide(p[0])); });
-		return pairs.map(function (p) {
-			return p[0] + ' '.repeat(Math.max(1, max - wide(p[0]) + 1)) + '：' + p[1];
-		});
-	}
-	function mailBody(v) {
-		var L = ['藤井冷熱　お問い合わせ', '', '【ご用件】' + v.purpose, ''];
-		var c = [['お名前', v.name]];
-		if (v.company) c.push(['会社名・屋号', v.company]);
-		c.push(['メール', v.email]);
-		if (v.tel) c.push(['お電話', v.tel]);
-		L.push('■ ご連絡先');
-		L = L.concat(rows(c));
-		var a = answers();
-		if (a.length) {
-			L.push('');
-			L.push('■ ' + ({ quote: 'お見積りについて', visit: '現場のご相談について',
-			                 partner: 'お取引について', recruit: 'ご応募・ご質問について' }[purposeKey()] || 'ご記入内容'));
-			L = L.concat(rows(a));
-		}
-		if (v.body) {
-			L.push('');
-			L.push('■ 書いておきたいこと');
-			L.push(v.body.length > 600 ? v.body.slice(0, 600) + '…（続きは別途お送りします）' : v.body);
-		}
-		// ここは短く保つ。日本語1文字がURLでは約7文字に膨らみ、
-		// 長くなるほど mailto が開かない端末が出てくる。
-		L.push('', '──────────',
-			'◆ 写真・図面・PDFがあれば、このメールに添付してください。',
-			'このままご送信ください。');
-		return L.join('\n');
-	}
-
-	/* ── 送る ───────────────────────────────── */
-	// mailto で安全に渡せる長さ。日本語はURLにすると1文字が約7〜9文字に膨らむ。
-	// ここを一律に短くすると、スマホのお客さんまで「要点だけ」になってしまう。
-	//  ・Windows … 昔から 2048文字で切り捨てられる（OSがメールソフトに渡すときの制限）。
-	//  ・iPhone / Android / Mac … 実機で約2,400文字をそのまま開けることを確認した（2026-12-11）。
-	// なので端末で分ける。
-	var URL_MAX = /Windows/i.test(navigator.userAgent) ? 1900 : 7000;
-
-	function copyText(text, after) {
-		if (navigator.clipboard && navigator.clipboard.writeText) {
-			navigator.clipboard.writeText(text).then(after, after);
-		} else {
-			var ta = d.createElement('textarea');
-			ta.value = text; ta.setAttribute('readonly', '');
-			ta.style.position = 'fixed'; ta.style.top = '-1000px';
-			d.body.appendChild(ta); ta.select();
-			try { d.execCommand('copy'); } catch (e) {}
-			d.body.removeChild(ta); after && after();
-		}
-	}
-
-	function buildUrl(subject, text) {
-		return 'mailto:' + ATE
-			+ '?subject=' + encodeURIComponent(subject)
-			+ '&body=' + encodeURIComponent(text);
-	}
-
-	function send() {
-		var v = validate();
-		if (!v) return;
-		var full = mailBody(v);
-		var subject = '【お問い合わせ】' + v.purpose + '／' + (v.company ? v.company + '　' : '') + v.name;
-		var raw = $('rawText'), wrap = $('rawWrap'), cut = $('cutMsg');
-
-		// 下のコピー欄には、いつでも全文を置いておく
-		if (raw) { raw.value = full; }
-
-		var url = buildUrl(subject, full);
-		var trimmed = false;
-
-		if (url.length > URL_MAX) {
-			// 長すぎる。要点だけメールに入れて、全文は手元（コピー欄＋クリップボード）に残す。
-			var head = ['藤井冷熱　お問い合わせ', '', '【ご用件】' + v.purpose, '',
-				'お名前：' + v.name + (v.company ? '（' + v.company + '）' : ''),
-				'メール：' + v.email + (v.tel ? ' ／ お電話：' + v.tel : ''), ''];
-			if (v.body) { head.push('■ 書いておきたいこと', v.body.slice(0, 300), ''); }
-			head.push('※ 詳しいご記入内容はコピー済みです。この下に貼り付けてください。', '',
-				'◆ 写真・図面・PDFがあれば、このメールにそのまま添付してください。');
-			url = buildUrl(subject, head.join('\n'));
-			trimmed = true;
-			copyText(full);
-		}
-
-		window.location.href = url;
-		setTimeout(function () {
-			var done = $('doneMsg');
-			if (done) done.hidden = false;
-			if (wrap) wrap.hidden = false;
-			if (cut) cut.hidden = !trimmed;
-		}, 900);
-	}
-	[sendBtn, barBtn].forEach(function (b) { if (b) b.addEventListener('click', send); });
-
-	/* ── 内容をコピー ───────────────────────── */
-	var copyBtn = $('copyBtn');
-	if (copyBtn) {
-		copyBtn.addEventListener('click', function () {
-			var v = values();
-			var text = mailBody(v);
-			copyText(text, function () {
-				copyBtn.textContent = 'コピーしました';
-				setTimeout(function () { copyBtn.textContent = '内容をコピー'; }, 2200);
-			});
-		});
-	}
-
-	/* ── 下の送信バーは、右のカードが見えている間は隠す ── */
-	var bar = d.querySelector('.c-sendbar');
-	var side = d.querySelector('.p-fside__in');
-	if (bar && side && 'IntersectionObserver' in window) {
-		new IntersectionObserver(function (es) {
-			bar.classList.toggle('is-off', es[0].isIntersecting);
-		}, { threshold: 0.3 }).observe(side);
-	}
-
-	switchSets();
-	paint();
+// The static questionnaire hands one draft to the user's mail app. All delivery goes through openDraft.
+(() => {
+  const address='fujiireinetu.5054@gmail.com', prefix='【お問い合わせ】';
+  const $=id=>document.getElementById(id),form=$('sheetForm');
+  if(!form)return;
+  const qSets=[...form.querySelectorAll('.f-set--q')];
+  const branches=[...form.querySelectorAll('[data-show]')];
+  const purpose=()=>form.querySelector('input[name="purpose"]:checked');
+  const purposeKey=()=>purpose()?.dataset.key||'';
+  for(const [name] of Object.values(MaterialBook.colors))$('w_color').add(new Option(name,name));
+  const params=new URLSearchParams(location.search);
+  const cases={pipe:'施工例 ／ 配管の保温',duct:'施工例 ／ 角ダクトの保温',outdoor:'施工例 ／ 屋外配管の板金',machine:'施工例 ／ 冷凍機の保温仕上げ',drip:'管から水が落ちる',repair:'改修に伴う巻き直し',clad:'屋外の板金の傷み','pipe-lab':'断面体験 ／ 配管','round-lab':'断面体験 ／ 丸ダクト','square-lab':'断面体験 ／ 角ダクト'};
+  const modes={partner:{order:'藤井冷熱に発注したい',support:'協力会社として応援に入りたい'},recruit:{tour:'現場を見学したい',apply:'応募したい'}};
+  const key=params.get('purpose'),radio=[...form.querySelectorAll('[data-key]')].find(el=>el.dataset.key===key);
+  if(radio)radio.checked=true;
+  const caseKey=params.get('case'),modeKey=params.get('mode');
+  let context='';
+  if((key==='quote'||key==='visit')&&Object.hasOwn(cases,caseKey))context=cases[caseKey];
+  if(Object.hasOwn(modes,key)&&Object.hasOwn(modes[key],modeKey))context=modes[key][modeKey];
+  const firstChoice=()=>form.querySelector('input[name="r_first"]:checked');
+  if(key==='recruit'&&context){
+    const option=[...form.querySelectorAll('[name="r_first"]')].find(i=>i.value===context);
+    if(option)option.checked=true;
+  }
+  const fields={company:'会社名・屋号',name:'お名前',email:'メールアドレス',tel:'電話番号'};
+  function clearInputs(parent){
+    for(const i of parent.querySelectorAll('input,select,textarea')){
+      if(i.matches('[type=checkbox],[type=radio]'))i.checked=false;else i.value='';
+    }
+  }
+  function switchQuestions(){
+    const k=purposeKey();
+    for(const set of qSets){set.hidden=!set.dataset.for.split(' ').includes(k);if(set.hidden)clearInputs(set);}
+    $('otherWrap').hidden=k!=='other';if($('otherWrap').hidden)$('purposeOther').value='';
+    for(const q of branches){
+      const [name,choices]=q.dataset.show.split('=');
+      const selected=[...form.querySelectorAll('input:checked')].filter(i=>i.name===name);
+      q.hidden=q.closest('fieldset').hidden||!selected.some(i=>choices.split('|').includes(i.value));
+      if(q.hidden)clearInputs(q);
+    }
+  }
+  function pairs(){
+    const lines=[];
+    if(purpose())lines.push(['ご用件',purpose().value+($('purposeOther').value?' ／ '+$('purposeOther').value.trim():'')]);
+    if(context)lines.push(['相談のきっかけ',context]);
+    for(const [id,label] of Object.entries(fields)){const v=$(id).value.trim();if(v)lines.push([label,v]);}
+    for(const set of qSets.filter(s=>!s.hidden)){
+      for(const q of set.querySelectorAll('.f-q:not([hidden])')){
+        const selected=[...q.querySelectorAll('input:checked')].map(i=>i.value);
+        const v=selected.length?selected.join('、'):(q.querySelector('select,input[type=text]')?.value||'').trim();
+        if(q.contains($('w_color'))&&$('w_note').value.split(' ／ ').includes('カラー鋼板の色：'+v))continue;
+        if(v)lines.push([q.dataset.q,v+(q.dataset.unit?' '+q.dataset.unit:'')]);
+      }
+    }
+    const body=$('body').value.trim();if(body)lines.push(['書いておきたいこと',body]);
+    return lines;
+  }
+  function draft(){
+    const subject=prefix+(purpose()?.value||'ご相談')+'／'+$('name').value.trim();
+    const sign='写真・図面・PDFがあれば、このメールに添付してください';
+    const text=['藤井冷熱 御中','',...pairs().map(([label,value])=>label+'：'+value),'',sign].join('\n');
+    return {subject,text,sign};
+  }
+  function paint(){
+    $('incoming').hidden=!context;$('contextText').textContent=context;
+    const values=pairs(),frag=document.createDocumentFragment();
+    if(!values.length)values.push(['ご用件・連絡先','入力すると、ここに表示されます。']);
+    for(const [k,v] of values){
+      const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=k;dd.textContent=v;row.append(dt,dd);frag.append(row);
+    }
+    $('preview').replaceChildren(frag);
+    if(!$('rawWrap').hidden)$('rawText').value=draft().text;
+  }
+  function validate(){
+    const issues=[['errPurpose',!purpose(),form.querySelector('[name=purpose]')],['errName',!$('name').value.trim(),$('name')],['errEmail',!$('email').value.trim()||!$('email').validity.valid,$('email')]];
+    for(const [err,bad,input] of issues){$(err).hidden=!bad;input.setAttribute('aria-invalid',String(bad));input.setAttribute('aria-describedby',err);}
+    const first=issues.find(row=>row[1]);if(first)first[2].focus();
+    return !first;
+  }
+  function raw(text){$('rawWrap').hidden=false;$('rawText').value=text;}
+  async function copy(text){
+    try{await navigator.clipboard.writeText(text);return true;}catch{
+      raw(text);$('rawText').select();
+      try{return document.execCommand('copy');}catch{return false;}
+    }
+  }
+  const mailURL=(subject,body)=>'mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  function openDraft(){
+    if(!validate())return;
+    const {subject,text,sign}=draft(),limit=/Windows/i.test(navigator.userAgent)?1900:7000;
+    raw(text);
+    let url=mailURL(subject,text);
+    if(url.length>limit){
+      const shortSubject=prefix+(purpose()?.value||'ご相談');
+      const brief='ご用件：'+purpose().value+'\nお名前：'+Array.from($('name').value).slice(0,26).join('')+'\n返信先：'+$('email').value+'\n';
+      const note='詳しい内容はフォームの本文の控えを貼り付けてください。\n\n'+sign;
+      url=mailURL(shortSubject,brief+'\n'+note);
+      if(url.length>limit)url=mailURL(shortSubject,'ご用件：'+purpose().value+'\n'+note);
+      $('message').textContent='長い内容は控えに残しました。本文をメールに貼り付けて送信してください。';
+      copy(text).then(ok=>{$('message').textContent=ok?'全文をコピーしました。開いたメールに貼り付けて送信してください。':'全文は下の控えにあります。手動でコピーし、メールに貼り付けて送信してください。';});
+    }else $('message').textContent='開いたメールで送信してください。開かない場合は、下の控えと宛先をお使いください。';
+    location.href=url;
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();openDraft();});
+  form.addEventListener('input',e=>{
+    if(e.target.id==='w_core'){
+      const aero=form.querySelector('[name="w_spec"][value="エアロ（発泡ゴム）"]');
+      aero.checked=e.target.value==='エアロ（発泡ゴム）';
+    }
+    if(e.target.name==='w_spec'&&e.target.value==='エアロ（発泡ゴム）'){
+      if(e.target.checked)$('w_core').value=e.target.value;
+      else if($('w_core').value===e.target.value)$('w_core').value='';
+    }
+    if(e.target.name==='purpose')context='';
+    if(e.target.name==='r_first'&&context)context=firstChoice()?.value||'';
+    switchQuestions();
+    if(e.target.id==='w_color'||e.target.name==='w_metal'||e.target.name==='w_spec'){
+      const parts=$('w_note').value.split(' ／ ').filter(v=>v&&!v.startsWith('カラー鋼板の色：'));
+      if($('w_color').value)parts.push('カラー鋼板の色：'+$('w_color').value);
+      $('w_note').value=parts.join(' ／ ');
+    }
+    paint();$('message').textContent='';
+    const error={name:'errName',email:'errEmail'}[e.target.id]||(e.target.name==='purpose'?'errPurpose':'');
+    if(error){$(error).hidden=true;e.target.removeAttribute('aria-invalid');}
+  });
+  $('clearContext').addEventListener('click',()=>{if(key==='recruit'&&firstChoice())firstChoice().checked=false;context='';paint();form.querySelector('[name=purpose]:checked')?.focus();});
+  $('copyBtn').addEventListener('click',async()=>{const {text}=draft();raw(text);$('message').textContent=await copy(text)?'本文をコピーしました。':'下の本文を選んでコピーしてください。';});
+  if(key==='quote'&&['pipe-lab','round-lab','square-lab'].includes(caseKey)){
+    const spec=InsulationSpec.read(params), lists=InsulationSpec.lists;
+    const check=(name,value)=>{const el=[...form.querySelectorAll('[name="'+name+'"]')].find(i=>i.value===value);if(el)el.checked=true;};
+    context='断面体験 ／ '+lists.type[spec.type];
+    const details=$('w_core').closest('details');if(details)details.open=true;
+    check('w_target',spec.type==='pipe'?'配管':'ダクト');
+    check('w_fluid',spec.type==='pipe'?'給水・排水':'空調の空気');
+    if(spec.type!=='pipe')check('w_duct_t',spec.type==='round'?'スパイラルダクト':'角ダクト');
+    if(spec.stage>=1){
+      $('w_core').value=lists.core[spec.core==='gcb'?'glass':spec.core];$('w_thick').value=lists.thickness[spec.thickness];
+      if(spec.core==='rubber')check('w_spec',lists.core.rubber);
+    }
+    const coverItem=MaterialBook.items.find(m=>m.id===spec.cover);
+    if(spec.stage>=2&&spec.cover!=='none')check('w_spec',lists.cover[coverItem.base]);
+    const notes=spec.type==='square'?['鋲：'+InsulationSpec.pinNames[spec.pins]]:[];
+    if(spec.stage>=2&&coverItem&&coverItem.base!==coverItem.id)notes.push('外装：'+InsulationSpec.coverShort[spec.cover]);
+    if(spec.stage>=1&&spec.core==='gcb')notes.push('保温材：'+lists.core.gcb);
+    if(spec.stage>=3){
+      if(['hex','white'].includes(spec.finish))$('w_mesh').value=lists.finish[spec.finish];
+      else if(spec.finish==='pvc')check('w_spec',lists.finish.pvc);
+      else{
+        check('w_spec','板金（ラッキング）');
+        const color=spec.finish==='paint'?MaterialBook.colors[spec.color][0]:null;
+        check('w_metal',color?'カラー鋼板':spec.finish==='galv'?lists.finish.galv:'ステンレス（SUS304）');
+        if(color){$('w_color').value=color;notes.push('カラー鋼板の色：'+color);}
+      }
+    }
+    $('w_note').value=notes.join(' ／ ');
+  }
+  switchQuestions();paint();
 })();

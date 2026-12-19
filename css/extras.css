@@ -1,0 +1,257 @@
+/* 代理が足した物：ChatGPT製のアイコン・説明の絵、インスタ風の漫画の欄、会社の位置の印 */
+
+/* ---- 下のバーのアイコン（絵の線を型にして、色はCSSで付ける） ---- */
+.dock .dock-icon.gpt{display:block;width:25px;height:25px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+.dock .nav-home{--icon:url(../img/icons/nav-home.webp)}
+.dock .nav-insulation{--icon:url(../img/icons/nav-insulation.webp)}
+.dock .nav-works{--icon:url(../img/icons/nav-works.webp)}
+.dock .nav-recruit{--icon:url(../img/icons/nav-recruit.webp)}
+.dock .nav-contact{--icon:url(../img/icons/nav-contact.webp)}
+@media(prefers-reduced-motion:no-preference){
+ .dock a[aria-current] .dock-icon.gpt{animation:dock-breathe 3.2s ease-in-out infinite}
+ @keyframes dock-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.07)}}
+}
+
+/* ---- 説明の絵（ChatGPT製） ---- */
+.gpt-art{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:no-preference){
+ .gpt-art.sway{animation:art-sway 7s ease-in-out infinite;transform-origin:50% 60%}
+ @keyframes art-sway{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-4px) rotate(.6deg)}}
+ .drip-stage{position:relative}
+ .drip-stage::after{content:"";position:absolute;left:var(--drip-x,34%);top:var(--drip-y,50%);width:9px;height:12px;margin-left:-4.5px;background:#cfe6ee;border:1.5px solid #12353a;border-radius:55% 55% 60% 60%/70% 70% 45% 45%;clip-path:polygon(50% 0,100% 62%,100% 100%,0 100%,0 62%);opacity:0;animation:drip-fall 2.6s cubic-bezier(.5,0,.9,.6) infinite}
+ @keyframes drip-fall{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(2px) scale(1)}80%{opacity:1;transform:translateY(var(--drip-d,56px)) scale(1)}100%{opacity:0;transform:translateY(calc(var(--drip-d,56px) + 4px)) scale(1.3,.5)}}
+}
+
+/* ---- 漫画の欄：インスタ風 ---- */
+.insta{background:#0f2f33;color:#f4f1e6;padding:54px 0 46px;overflow:hidden;position:relative}
+.insta::before{content:"";position:absolute;inset:-40% -20% auto;height:90%;background:radial-gradient(closest-side,rgba(240,148,51,.22),rgba(220,39,67,.12) 45%,transparent 72%);pointer-events:none}
+.insta .wrap{position:relative}
+.insta-head{display:flex;align-items:center;gap:12px}
+.insta-avatar{flex:none;width:62px;height:62px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888,#f09433)}
+.insta-avatar img{display:block;width:100%;height:100%;border-radius:50%;border:2.5px solid #0f2f33;object-fit:cover;background:#fff}
+.insta-id{min-width:0;flex:1;display:grid;gap:2px}
+.insta-id b{font:700 16px/1.2 var(--sans);letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.insta-id span{font:500 12px/1.3 var(--sans);color:#c9d6cf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.insta-follow{flex:none;padding:9px 14px;border-radius:9px;background:#f4f1e6;color:#0f2f33;font:700 13px/1 var(--sans);text-decoration:none;white-space:nowrap}
+.insta-badges{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.insta-badges span{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font:700 13px/1 var(--sans);white-space:nowrap}
+.insta-badges .hot{background:linear-gradient(100deg,#f09433,#dc2743 55%,#bc1888);color:#fff}
+.insta-badges .daily{background:rgba(244,241,230,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(244,241,230,.55)}
+.insta-badges .daily i{width:8px;height:8px;border-radius:50%;background:#ff4d5e}
+.insta h2{margin:18px 0 10px;font:900 clamp(26px,7.6vw,40px)/1.28 var(--serif);color:#fff;letter-spacing:.01em}
+.insta .insta-text{margin:0;font:400 15px/1.85 var(--sans);color:#dfe6dd;max-width:34em}
+.insta .cast-credit{margin:0 0 6px;font:700 12px/1.5 var(--sans);color:#d9eea8;letter-spacing:.04em}
+.reel-strip{position:relative;margin:26px 0 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.reel-track{display:flex;gap:10px;width:max-content;padding:4px 0 6px}
+.reel-track a{flex:none;display:block;position:relative;width:clamp(150px,44vw,210px);aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.reel-track img{display:block;width:100%;height:100%;object-fit:cover}
+.reel-track a::after{content:"";position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;background:rgba(15,47,51,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23fff'/%3E%3C/svg%3E") center/16px no-repeat}
+.insta-cta{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 0;padding:15px 18px;border-radius:12px;background:linear-gradient(100deg,#f09433,#dc2743 55%,#bc1888);color:#fff;font:700 15px/1.2 var(--sans);text-decoration:none}
+@media(prefers-reduced-motion:no-preference){
+ .reel-track{animation:reel-flow 130s linear infinite}
+ .reel-strip.paused .reel-track{animation-play-state:paused}
+ @keyframes reel-flow{to{transform:translateX(calc(-50% - 5px))}}
+ .insta-badges .daily i{animation:live-blink 1.4s ease-in-out infinite}
+ @keyframes live-blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,77,94,.7)}50%{opacity:.35;box-shadow:0 0 0 6px rgba(255,77,94,0)}}
+ .insta-avatar{animation:ring-turn 9s linear infinite}
+ .insta-avatar img{animation:ring-turn 9s linear infinite reverse}
+ @keyframes ring-turn{to{transform:rotate(360deg)}}
+ .insta::before{animation:insta-glow 14s ease-in-out infinite alternate}
+ @keyframes insta-glow{to{transform:translate(22%,10%) scale(1.15)}}
+}
+@media(prefers-reduced-motion:reduce){.reel-strip{overflow-x:auto}}
+@media(min-width:760px){.insta{padding:84px 0 70px}.insta-head{max-width:520px}.insta-cta{max-width:360px}.reel-track a{width:210px}}
+
+/* ---- 地図：会社の位置を、はっきり ---- */
+.area-home .area-home-tag{position:absolute;left:0;top:0;transform:translate(calc(-100% - 17px),-50%);padding:6px 9px;border-radius:7px;background:#c4512a;color:#fff;font:700 12px/1 var(--sans);letter-spacing:.06em;white-space:nowrap;box-shadow:0 3px 10px rgba(18,53,58,.35)}
+.area-home .area-home-tag::after{content:"";position:absolute;left:100%;top:50%;margin-top:-5px;border:5px solid transparent;border-left-color:#c4512a;border-right:0}
+.area-home i{width:15px!important;height:15px!important;margin:-7.5px 0 0 -7.5px!important;background:#e0341f!important}
+@media(prefers-reduced-motion:no-preference){
+ .section-title.opened .area-home i,.area-home i{animation:home-blink 1.25s ease-in-out infinite!important}
+ @keyframes home-blink{0%,100%{background:#e0341f;box-shadow:0 0 0 3px #fbfaf6,0 0 0 4.5px #12353a,0 0 0 5px rgba(224,52,31,.65)}50%{background:#ff8a70;box-shadow:0 0 0 3px #fbfaf6,0 0 0 4.5px #12353a,0 0 0 22px rgba(224,52,31,0)}}
+ .area-home .area-home-tag{animation:tag-bob 2.5s ease-in-out infinite}
+ @keyframes tag-bob{0%,100%{transform:translate(calc(-100% - 17px),-50%)}50%{transform:translate(calc(-100% - 22px),-50%)}}
+ .section-title.waiting .area-home .area-home-tag{opacity:0}
+}
+
+/* ---- 説明の絵の置き場所 ---- */
+.art-stage{display:block;position:relative}
+.fault-pair .fault-art{display:block!important;background:none!important;padding:0!important;min-height:0!important;overflow:visible!important;width:min(100%,340px);margin:0 0 0 auto;justify-self:end;align-self:center;font-size:0;--drip-x:36%;--drip-y:70%;--drip-d:22px}
+.fault-pair span+span .fault-art{width:min(100%,360px)}
+.fault-pair .fault-art+*{display:none}
+.fault-pair span:first-child .fault-art img{filter:drop-shadow(0 0 1px #f4f1e6) drop-shadow(0 0 1px #f4f1e6)}
+.role-picture .role-art{width:min(62%,250px);margin:0 auto}
+
+
+/* ---- 漫画のためし読み（表紙・1・2ページ／3ページ目はモザイク→Instagram） ---- */
+.reader{position:relative;margin:28px 0 0}
+.reader-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.reader-head b{font:900 19px/1.3 var(--serif);color:#fff}
+.reader-count{flex:none;padding:5px 10px;border-radius:999px;background:rgba(244,241,230,.14);font:700 12px/1 var(--sans);color:#f4f1e6;letter-spacing:.04em}
+.reader-count i{font-style:normal}
+.reader-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px max(16px,calc((100vw - 1120px)/2)) 6px;scroll-padding:0 max(16px,calc((100vw - 1120px)/2))}
+.reader-track::-webkit-scrollbar{display:none}
+.reader-track>*{flex:none;width:min(84vw,400px);margin:0;scroll-snap-align:start;position:relative;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.38);display:block;text-decoration:none}
+.reader-track img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.reader-track figcaption{position:absolute;left:8px;bottom:8px;padding:5px 9px;border-radius:6px;background:rgba(15,47,51,.82);color:#fff;font:700 11px/1 var(--sans);letter-spacing:.06em}
+.reader-more>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:linear-gradient(160deg,rgba(15,47,51,.62),rgba(188,24,136,.42));color:#fff}
+.reader-more small{font:700 13px/1.4 var(--sans);letter-spacing:.06em}
+.reader-more b{font:900 clamp(30px,9vw,42px)/1.25 var(--serif);text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.reader-more em{font:700 14px/1 var(--sans);font-style:normal;padding:13px 20px;border-radius:999px;background:linear-gradient(100deg,#f09433,#dc2743 55%,#bc1888);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.reader-more em i{font-style:normal}
+.reader-hint{display:flex;align-items:center;gap:8px;margin:10px auto 0;font:700 12px/1 var(--sans);color:#c9d6cf}
+.reader-hint i{width:22px;height:2px;background:currentColor;position:relative}
+.reader-hint i::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.reel-label{margin-top:34px}
+.reel-label b{font:900 19px/1.3 var(--serif);color:#fff}
+.reel-label+.reel-strip{margin-top:12px}
+@media(prefers-reduced-motion:no-preference){
+ .reader-hint i{animation:hint-slide 1.8s ease-in-out infinite}
+ @keyframes hint-slide{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+ .reader-more em{animation:more-pulse 2.2s ease-in-out infinite}
+ @keyframes more-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+}
+@media(min-width:760px){.reader-track>*{width:340px}}
+
+/* ---- 止まっていても、少しずつ変わる（文字は動かさない） ---- */
+.ambient-light{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;contain:strict}
+.ambient-light i{position:absolute;width:130vmax;height:130vmax;left:50%;top:50%;margin:-65vmax 0 0 -65vmax;border-radius:50%;will-change:transform}
+.ambient-light i:first-child{background:radial-gradient(closest-side,rgba(255,206,130,.12),rgba(255,206,130,.04) 55%,transparent 72%)}
+.ambient-light i+i{background:radial-gradient(closest-side,rgba(150,214,190,.12),rgba(150,214,190,.04) 55%,transparent 72%)}
+@media(prefers-reduced-motion:no-preference){
+ .ambient-light i:first-child{animation:amb-a 19s ease-in-out infinite alternate}
+ .ambient-light i+i{animation:amb-b 23s ease-in-out infinite alternate}
+ @keyframes amb-a{0%{transform:translate(-52vw,-38vh)}100%{transform:translate(48vw,34vh)}}
+ @keyframes amb-b{0%{transform:translate(50vw,-30vh)}100%{transform:translate(-46vw,40vh)}}
+ .ambient-light.sleep i{animation-play-state:paused}
+ .button .tool-mark,.jump .tool-mark{animation:mark-nudge 2.8s ease-in-out infinite}
+ @keyframes mark-nudge{0%,100%{translate:0 0}50%{translate:3px 0}}
+ .tool-mark.ne{animation-name:mark-nudge-ne!important}
+ @keyframes mark-nudge-ne{0%,100%{translate:0 0}50%{translate:2px -2px}}
+ ol.flow>li>svg{animation:flow-bob 4.8s ease-in-out infinite}
+ ol.flow>li:nth-child(2)>svg{animation-delay:-1.2s}ol.flow>li:nth-child(3)>svg{animation-delay:-2.4s}ol.flow>li:nth-child(4)>svg{animation-delay:-3.6s}
+ @keyframes flow-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+ footer .brand img{animation:logo-breathe 6s ease-in-out infinite}
+ @keyframes logo-breathe{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.18)}}
+}
+@media(prefers-reduced-motion:reduce){.ambient-light{display:none}}
+
+/* ---- 元請けページ：「丸ごと任せて、安く収まる」 ---- */
+.plan-hero h1 .plan-cheap{background:linear-gradient(transparent 62%,#c9e69a 62%,#c9e69a 94%,transparent 94%);padding:0 .08em;margin:0 -.08em}
+.plan-sheet figure{position:relative;display:flex;flex-direction:column}
+.plan-sheet .plan-points{list-style:none;margin:16px 0 0;padding:10px 0 0;border-top:1px dashed currentColor;display:grid;gap:5px;font:500 12px/1.4 var(--sans);text-align:left}
+.plan-sheet .plan-points li{display:flex;justify-content:space-between;gap:6px;padding:0 6px;white-space:nowrap}
+.plan-sheet .plan-points i{font-style:normal;font-weight:700}
+.plan-sheet figure:first-child .plan-points{opacity:.78}
+.plan-sheet figure+figure .plan-points i{color:#d9eea8}
+.plan-sheet .plan-win{position:absolute;right:-6px;top:-14px;z-index:2;padding:8px 11px;border-radius:999px;background:#c4512a;color:#fff;font:700 13px/1 var(--sans);font-style:normal;letter-spacing:.04em;white-space:nowrap;transform:rotate(6deg);box-shadow:0 4px 12px rgba(18,53,58,.3)}
+.plan-sheet{overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+ .plan-sheet .plan-win{animation:win-pop 2.6s ease-in-out infinite}
+ @keyframes win-pop{0%,100%{transform:rotate(6deg) scale(1)}50%{transform:rotate(3deg) scale(1.09)}}
+}
+@media(min-width:760px){.plan-sheet .plan-points{font-size:14px}.plan-sheet .plan-points li{padding:0 14%}.plan-sheet .plan-win{font-size:15px;right:10px}}
+
+/* ---- 依頼ページ：写真の撮り方は横に3つ（縦に長くしない） ---- */
+.photo-guide .guide-plate:not(.pair) ol{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 10px 10px}
+.photo-guide .guide-plate:not(.pair) li{display:block!important;text-align:center;padding:0!important;min-height:0!important;border:0!important;font-size:13px;line-height:1.4}
+.photo-guide .guide-plate:not(.pair) li img{width:100%;height:auto!important}
+.photo-guide .guide-plate:not(.pair) li>span{display:block;margin-top:6px}
+.photo-guide .guide-ease{margin:18px 0 16px;font:700 16px/1.7 var(--sans);color:#193f37}
+
+/* ---- フォームの頭：送るまでの3枚は横に並べ、入力欄を1画面目に入れる ---- */
+.send-guide:not(.pair) ol{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 10px 10px}
+.send-guide:not(.pair) li{display:block!important;text-align:center;padding:0!important;min-height:0!important;border:0!important;font-size:12.5px;line-height:1.45;position:relative}
+.send-guide:not(.pair) li img{width:auto;max-width:100%;height:clamp(64px,21vw,96px)!important;object-fit:contain;margin:0 auto;display:block}
+.send-guide:not(.pair) li>span{display:block;margin-top:6px}
+.send-guide:not(.pair) li+li::before{content:"→";position:absolute;left:-9px;top:34px;font-weight:700;color:#476b59;transform:translateX(-50%)}
+
+/* ---- 十回目で入れた説明の絵も、止まって見えないよう、ごくゆっくり動かす ---- */
+@media(prefers-reduced-motion:no-preference){
+ main picture img[src*="img/art/"]{animation:art-float 8s ease-in-out infinite;transform-origin:50% 62%;will-change:transform}
+ main li:nth-child(2) picture img[src*="img/art/"]{animation-delay:-2.6s}
+ main li:nth-child(3) picture img[src*="img/art/"]{animation-delay:-5.2s}
+ main li:nth-child(4) picture img[src*="img/art/"]{animation-delay:-1.3s}
+ .gpt-art picture img[src*="img/art/"],.gpt-art.sway img{animation:none}
+ @keyframes art-float{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-3px) rotate(.5deg)}}
+}
+
+/* ---- 組み上がる演出。JSが .asm を付けた部品だけ、スクロールの量に合わせて寄ってくる ---- */
+main{overflow-x:clip}
+.cut-reveal.waiting{opacity:1!important;transform:none!important;clip-path:none!important}
+.asm{transition:none!important;transform-origin:50% 60%}
+.asm.asm-near{will-change:transform,opacity;backface-visibility:hidden}
+.rv-h .rv-w{display:inline-block;opacity:0;transform:translate3d(0,.6em,0);transition:opacity .55s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*65ms)}
+.asm-go .rv-w,.rv-h.asm-go .rv-w{opacity:1;transform:translate3d(0,0,0)}
+@media(prefers-reduced-motion:reduce){.asm,.rv-h .rv-w{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* ---- トップの最初：断面の輪が左から右へ、ゆっくり転がってくる → 止まったら文字がふわっと出る ---- */
+@media(prefers-reduced-motion:no-preference){
+ .coverplate .cover-inner .specimen-disc{animation:disc-roll 2.5s cubic-bezier(.3,.6,.25,1) calc(.1s + var(--pt-wait,0s)) backwards;will-change:transform}
+ @keyframes disc-roll{
+  0%{transform:translateY(-50%) translateX(-112vw) rotate(-290deg)}
+  80%{transform:translateY(-50%) translateX(1.4vw) rotate(3.6deg);animation-timing-function:ease-in-out}
+ }
+ .coverplate .cover-inner>.cover-label,.coverplate .cover-inner>h1>span,.coverplate .cover-inner>.guide-intro,.coverplate .cover-inner>.cover-foot{animation:hero-float 1.05s cubic-bezier(.2,.7,.2,1) backwards!important}
+ .coverplate .cover-inner>.cover-label{animation-delay:calc(1.95s + var(--pt-wait,0s))!important}
+ .coverplate .cover-inner>h1>span{animation-delay:calc(2.1s + var(--pt-wait,0s))!important}
+ .coverplate .cover-inner>h1>span+span{animation-delay:calc(2.28s + var(--pt-wait,0s))!important}
+ .coverplate .cover-inner>.guide-intro{animation-delay:calc(2.5s + var(--pt-wait,0s))!important}
+ .coverplate .cover-inner>.cover-foot{animation-delay:calc(2.72s + var(--pt-wait,0s))!important}
+ @keyframes hero-float{0%{opacity:0;transform:translateY(18px)}}
+}
+/* ---- いちばん下のロゴと文字を、銀色に ---- */
+body footer .brand img,body .foot .brand img{width:auto;height:34px;animation:none;filter:drop-shadow(0 1px 1px #0006)}
+footer .brand span{color:#d9dde0;background:linear-gradient(180deg,#fbfcfc 0%,#d3d8dc 42%,#99a2a8 58%,#e6e9eb 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+footer .brand small{color:#b9c0c5;-webkit-text-fill-color:#b9c0c5;background:none}
+body footer p,body footer nav a,body .foot nav a,body footer .social-foot,body footer .chara-credit,body footer .book-wrap b,body footer .book-wrap a{color:#cfd4d8}
+body footer nav a:hover,body footer .social-foot:hover{color:#fff}
+
+/* ============ 背景：管の断面のような丸が、ゆっくり流れる ============ */
+.drift{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;contain:strict}
+.drift i{position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;will-change:transform;
+ transform:translate3d(var(--x0),112vh,0)}
+.drift i.soft{background:radial-gradient(closest-side,var(--c) 0,var(--c) 38%,transparent 100%)}
+.drift i.ring{border:1.5px solid var(--c)}
+.drift i.ring::after{content:"";position:absolute;inset:17%;border-radius:50%;border:1px solid var(--c);opacity:.75}
+@media(prefers-reduced-motion:no-preference){
+ .drift i{animation:drift-up var(--t) linear var(--w) infinite}
+ .drift.sleep i{animation-play-state:paused}
+ @keyframes drift-up{
+  0%{transform:translate3d(var(--x0),112vh,0) rotate(0deg) scale(.92)}
+  50%{transform:translate3d(var(--xm),50vh,0) rotate(60deg) scale(1.04)}
+  100%{transform:translate3d(var(--x1),-18vh,0) rotate(120deg) scale(.96)}
+ }
+}
+@media(prefers-reduced-motion:reduce){.drift{display:none}}
+
+/* ============ 押した時：丸いボタンは水の輪、四角いボタンは板金に光が走る ============ */
+a,button,[role=button]{-webkit-tap-highlight-color:transparent}
+.tp{scale:.965;transition:scale .16s cubic-bezier(.2,.7,.2,1),filter .16s ease-out!important}
+.tp.tp-inv{filter:invert(1) hue-rotate(180deg) saturate(1.15)}
+.tp-out{transition:scale .38s cubic-bezier(.2,1.5,.4,1),filter .3s ease-out!important}
+.tapfx{position:fixed;z-index:60;pointer-events:none;overflow:hidden;contain:strict}
+.tapfx i{position:absolute;display:block;will-change:transform,opacity}
+.tapfx.round i{border-radius:50%;background:var(--ink);transform:scale(0);opacity:.5;animation:tap-ripple .62s cubic-bezier(.15,.7,.2,1) forwards}
+.tapfx.round b{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--ink);opacity:0;animation:tap-rim .62s ease-out forwards}
+.tapfx.rect i{top:-20%;bottom:-20%;left:0;width:46%;background:linear-gradient(90deg,transparent,var(--ink) 45%,var(--ink) 55%,transparent);transform:translate3d(-130%,0,0) skewX(-20deg);opacity:.75;animation:tap-gleam .6s cubic-bezier(.3,.5,.2,1) forwards}
+.tapfx.rect b{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--ink);opacity:0;animation:tap-rim .6s ease-out forwards}
+@keyframes tap-ripple{60%{opacity:.34}100%{transform:scale(1);opacity:0}}
+@keyframes tap-gleam{100%{transform:translate3d(330%,0,0) skewX(-20deg);opacity:.2}}
+@keyframes tap-rim{25%{opacity:.6}100%{opacity:0}}
+
+/* ============ 画面の移り変わり：押した所から幕が広がり、次の画面でひらく ============ */
+.pt-cover,html.pt-in::after{position:fixed;inset:0;z-index:9998;pointer-events:none;
+ background:#12353a url(../img/logo-silver.png) center/78px auto no-repeat}
+html.pt-in::after{content:"";animation:pt-gone .45s linear 3.2s forwards}
+.pt-cover{pointer-events:auto;will-change:clip-path}
+.pt-cover.c{clip-path:circle(0px at var(--ptx) var(--pty));animation:pt-c-out .44s cubic-bezier(.55,0,.25,1) forwards}
+.pt-cover.r{clip-path:inset(var(--pt-t) var(--pt-r) var(--pt-b) var(--pt-l) round var(--pt-rad));animation:pt-r-out .44s cubic-bezier(.55,0,.25,1) forwards}
+.pt-cover.c.open,html.pt-in.pt-open.pt-c::after{animation:pt-c-in .6s cubic-bezier(.6,0,.2,1) forwards}
+.pt-cover.r.open,html.pt-in.pt-open.pt-r::after{animation:pt-r-in .6s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes pt-c-out{to{clip-path:circle(150vmax at var(--ptx) var(--pty))}}
+@keyframes pt-r-out{to{clip-path:inset(0px 0px 0px 0px round 0px)}}
+@keyframes pt-c-in{from{clip-path:circle(150vmax at var(--ptx) var(--pty))}to{clip-path:circle(0px at var(--ptx) var(--pty))}}
+@keyframes pt-r-in{from{clip-path:inset(0px 0px 0px 0px)}to{clip-path:inset(0px 0px 100% 0px)}}
+@keyframes pt-gone{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.pt-cover,html.pt-in::after{display:none!important}.tapfx{display:none}.tp{scale:1}.tp.tp-inv{filter:none}}

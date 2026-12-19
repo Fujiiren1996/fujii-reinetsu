@@ -250,8 +250,8 @@
   let emoReady=false;
   function preload(who,cur){
     if(!emoReady){emoReady=true;['note','bang','sweat','spark','question','bulb'].forEach(k=>{new Image().src='img/art/emo-'+k+'.webp';});}
-    if(warm.has(who)||!POSES[who])return;warm.add(who);
-    POSES[who].forEach(p=>{if(p!==cur)new Image().src=file(who+'-'+p);});   // 今出ている絵は取り直さない
+    if(!POSES[who]||warm.has(who+cur))return;warm.add(who+cur);
+    POSES[who].forEach(p=>{if(p===cur)return;new Image().src=file(who+'-'+p);warmMove(who+'-'+cur,who+'-'+p);});   // 今出ている絵は取り直さない
   }
   function emote(host,kind){
     const r=host.getBoundingClientRect(),e=new Image();
@@ -279,32 +279,98 @@
     const c='act-'+kind;host.classList.add(c,'chara-up');
     soft.set(host,{c,t:setTimeout(()=>{host.classList.remove(c,'chara-up');soft.delete(host);},ms+30)});
   }
+  // ── 動きのシート：ポーズからポーズへ、「あいだのコマ」を1枚ずつ見せる（かくかくさせない）──
+  // 絵は img/chara/move/キー.webp（コマが横一列）。数字は [コマ幅, コマ高さ, コマ数]（元の絵の画素）。
+  // この表は _代理の追加/movestrip.py の結果から作る（手で書かない）。逆むきは、同じ絵を後ろから再生する。
+  const MOVES={'fujii-point_nod':[336,720,16],'fujii-point_stop':[372,720,16],'fujii-stop_nod':[320,725,16],'lily-thumb_stand':[318,690,16],'lily-thumb_wave':[344,690,16],'lily-wave_stand':[384,690,16],'nakagawa-ask_memo':[296,690,16],'nakagawa-ask_wow':[334,690,16],'nakagawa-wow_memo':[292,699,16],'narumi-guide_lean':[392,770,16],'narumi-guide_thumb':[404,769,16],'narumi-lean_thumb':[360,770,16]};
+  const FRAME=34;   // 1コマの長さ（ミリ秒）
+  const stepOK=(()=>{try{document.createElement('i').animate([{opacity:1},{opacity:1}],{duration:1,easing:'steps(2, jump-none)'}).cancel();return true;}catch(e){return false;}})();
+  const strips=new Map();
+  const stripUrl=k=>'img/chara/move/'+k+'.webp';
+  const moveOf=(a,b)=>{const n=a.indexOf('-')+1,k1=a+'_'+b.slice(n),k2=b+'_'+a.slice(n);return MOVES[k1]?[k1,false]:MOVES[k2]?[k2,true]:[null,false];};
+  function warmMove(a,b){
+    const [k]=moveOf(a,b);if(!k||!stepOK||strips.has(k))return;
+    const im=new Image();strips.set(k,null);im.src=stripUrl(k);
+    (im.decode?im.decode():new Promise((ok,ng)=>{im.onload=ok;im.onerror=ng;})).then(()=>strips.set(k,im),()=>strips.delete(k));
+  }
+  const picOf=img=>img.parentElement&&img.parentElement.tagName==='PICTURE'?img.parentElement:null;
+  const wide=img=>parseFloat(getComputedStyle(img).width)||img.offsetWidth;
+  function show(img,url){const pic=picOf(img);if(pic)pic.querySelectorAll('source').forEach(s=>s.setAttribute('srcset',url));img.setAttribute('src',url);}
+  // from のポーズから to のポーズへ、コマを順に見せる。終わったら done。再生できない時は 0 を返す
+  function glide(img,from,to,w0,done){
+    const [key,rev]=moveOf(from,to),im=key&&strips.get(key);
+    if(!im)return 0;
+    const cs=getComputedStyle(img),bw=parseFloat(cs.width),bh=parseFloat(cs.height);
+    if(!(bw>0&&bh>0))return 0;
+    const [,ch,n]=MOVES[key],[wa,ha]=SIZE[from],[wb,hb]=SIZE[to],face=!!img.closest('.talk-face');
+    const asp=im.naturalWidth/n/im.naturalHeight,k0=Math.min(bw/wa,bh/ha),k1=face?bw/wb:k0,mt=parseFloat(cs.marginTop)||0;
+    // コマは「左右まん中・下ぞろえ」で作ってある。今の絵と同じ場所に重なるように、わくの大きさと余白を決める
+    const box=(k,h)=>({width:ch*k*asp+'px',height:ch*k+'px',marginTop:mt+(h-ch)*k+'px'}),b0=box(k0,ha),b1=box(k1,hb);
+    const st=img.style,p0=rev?'100% 0%':'0% 0%',p1=rev?'0% 0%':'100% 0%',url=stripUrl(key);
+    st.maxWidth='none';st.objectFit='cover';st.objectPosition=p0;Object.assign(st,b0);
+    if(!face)st.marginInline=(w0-ch*k0*asp)/2+'px';
+    show(img,url);
+    const dur=n*FRAME;
+    const a=img.animate([{objectPosition:p0},{objectPosition:p1}],{duration:dur,easing:'steps('+n+', jump-none)',fill:'forwards'});
+    const a2=k1!==k0?img.animate([b0,b1],{duration:dur,easing:'ease-in-out',fill:'forwards'}):null;   // 丸い顔の中は、ポーズで大きさが変わる
+    a.onfinish=()=>{
+      const mine=img.getAttribute('src')===url;
+      a.cancel();if(a2)a2.cancel();
+      st.maxWidth=st.objectFit=st.objectPosition=st.width=st.height=st.marginTop='';
+      if(mine)done();else st.marginInline='';   // ほかの仕組みが絵を替えていたら、手を出さない
+    };
+    return dur;
+  }
+  function hold(host,ms){
+    busy.add(host);host.classList.toggle('chara-up',shown(host));
+    setTimeout(()=>{host.classList.remove('chara-up');busy.delete(host);},ms);
+  }
   // 一時的に、同じキャラの別のポーズへ。少ししたら元にもどす
-  function restore(img){
-    const k=held.get(img);if(!k)return;held.delete(img);clearTimeout(k.timer);img.style.marginInline='';
-    if(!(img.getAttribute('src')||'').endsWith(k.now))return;   // ほかの仕組みが絵を替えていたら、そのままにする
+  function drop(img,k){held.delete(img);clearTimeout(k.timer);img.style.marginInline='';}
+  function settle(img){   // 元の絵にもどす（数字も）
+    const k=held.get(img);if(!k)return;drop(img,k);
     k.srcs.forEach(([s,v])=>s.setAttribute('srcset',v));
     if(k.w)img.setAttribute('width',k.w);if(k.h)img.setAttribute('height',k.h);
     if(k.cw){img.style.setProperty('--cast-width',k.cw);img.style.setProperty('--cast-height',k.ch);}
     img.setAttribute('src',k.src);
   }
+  const theirs=(img,k)=>!(img.getAttribute('src')||'').endsWith(k.now);   // ほかの仕組みが絵を替えた
+  function back(img){
+    const k=held.get(img);if(!k)return;
+    if(theirs(img,k)){drop(img,k);return;}
+    const host=hostOf(img);
+    if(busy.has(host)){k.timer=setTimeout(()=>back(img),400);return;}   // 動いている最中は、少し待つ
+    hush(host);
+    const d=glide(img,k.name,k.base,k.w0,()=>settle(img));
+    if(d)hold(host,d+40);else{settle(img);nudge(host,'pop',460);}
+  }
   function pose(img){
+    let k=held.get(img);
+    if(k&&theirs(img,k)){drop(img,k);k=null;}
+    const [who,cur]=nameOf(img);if(!who||!POSES[who])return 0;
+    if(!k){
+      const pic=picOf(img);
+      k={base:who+'-'+cur,src:img.getAttribute('src'),w:img.getAttribute('width'),h:img.getAttribute('height'),
+        cw:img.style.getPropertyValue('--cast-width'),ch:img.style.getPropertyValue('--cast-height'),
+        srcs:pic?[...pic.querySelectorAll('source')].map(s=>[s,s.getAttribute('srcset')]):[],w0:wide(img)};
+      k.now=k.src;held.set(img,k);
+    }
+    clearTimeout(k.timer);
     const step=(steps.get(img)||0)+1;steps.set(img,step);
-    restore(img);
-    const [who,cur]=nameOf(img);if(!who||!POSES[who])return;
-    const others=POSES[who].filter(p=>p!==cur),next=who+'-'+others[(step-1)%others.length],[w,h]=SIZE[next];
-    const pic=img.parentElement.tagName==='PICTURE'?img.parentElement:null;
-    const k={step,now:file(next),src:img.getAttribute('src'),w:img.getAttribute('width'),h:img.getAttribute('height'),
-      cw:img.style.getPropertyValue('--cast-width'),ch:img.style.getPropertyValue('--cast-height'),
-      srcs:pic?[...pic.querySelectorAll('source')].map(s=>[s,s.getAttribute('srcset')]):[]};
-    const wide=()=>parseFloat(getComputedStyle(img).width)||img.offsetWidth,w0=wide();
-    k.srcs.forEach(([s])=>s.setAttribute('srcset',k.now));
-    img.width=w;img.height=h;
-    if(k.cw){img.style.setProperty('--cast-width',w);img.style.setProperty('--cast-height',h);}
-    img.src=k.now;
-    if(!img.closest('.talk-face')){const d=(w0-wide())/2;if(d)img.style.marginInline=d+'px';}   // まわりの文字を動かさない
-    k.timer=setTimeout(()=>{restore(img);nudge(hostOf(img),'pop',460);},2600);
-    held.set(img,k);
+    const others=POSES[who].filter(p=>p!==k.base.slice(who.length+1));
+    let next=others[(step-1)%others.length];if(next===cur)next=others[step%others.length];
+    const from=who+'-'+cur,to=who+'-'+next,[w,h]=SIZE[to];
+    const land=()=>{
+      show(img,file(to));img.width=w;img.height=h;
+      if(k.cw){img.style.setProperty('--cast-width',w);img.style.setProperty('--cast-height',h);}
+      k.name=to;k.now=file(to);
+      if(!img.closest('.talk-face')){const d=(k.w0-wide(img))/2;img.style.marginInline=d?d+'px':'';}   // まわりの文字を動かさない
+      k.timer=setTimeout(()=>back(img),2600);
+    };
+    k.now=stripUrl(moveOf(from,to)[0]||'');
+    const d=glide(img,from,to,k.w0,land);
+    if(!d)land();
+    return d;
   }
   function react(img){
     const host=hostOf(img);if(busy.has(host))return;
@@ -312,7 +378,7 @@
     const n=taps.get(host)||0;taps.set(host,n+1);
     const [kind,ms,emo]=SEQ[n%SEQ.length];
     preload(...nameOf(img));
-    if(kind==='pose'){pose(img);play(host,'pop',ms);}else play(host,kind,ms);
+    if(kind==='pose'){const d=pose(img);if(d)hold(host,d+40);else play(host,'pop',ms);}else play(host,kind,ms);
     emote(host,emo);
   }
   const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{

@@ -255,3 +255,46 @@ html.pt-in::after{content:"";animation:pt-gone .45s linear 3.2s forwards}
 @keyframes pt-r-in{from{clip-path:inset(0px 0px 0px 0px)}to{clip-path:inset(0px 0px 100% 0px)}}
 @keyframes pt-gone{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.pt-cover,html.pt-in::after{display:none!important}.tapfx{display:none}.tp{scale:1}.tp.tp-inv{filter:none}}
+
+/* カラー金網の色えらび（カラー鉄板の色えらびと同じ見た目にそろえる） */
+#labNetName{align-self:center;margin-inline-start:4px;font-size:13px}
+
+/* ── 「なぜ、巻くのか。」：中川が聞く → 絵 → 藤井が答える → 中川が返す、の会話にする（12/19 社長の指示） ── */
+.page-index .lesson .exchange.talk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+.talk-topic{margin:0 0 4px;font-size:clamp(20px,2vw,27px);line-height:1.45;color:#12353a}
+.talk-line{display:flex;align-items:flex-end;gap:9px;min-width:0}
+.talk-line.a{justify-content:flex-end}
+.talk-face{flex:none;width:70px;height:70px;border-radius:50%;overflow:hidden;background:#e7e2c8;box-shadow:inset 0 0 0 1.5px #12353a26;position:relative}
+.talk-face img{position:absolute;left:50%;top:4px;width:74px;max-width:none;height:auto;transform:translateX(-50%)}
+.talk-bubble{margin:0;padding:9px 15px 11px;border-radius:18px;font-size:16px;line-height:1.6;max-width:calc(100% - 84px);position:relative}
+.talk-bubble b{display:block;font-size:11.5px;letter-spacing:.14em;font-weight:700;opacity:.72;margin-bottom:1px}
+.talk-line.q .talk-bubble{background:#fffef8;border:1.5px solid #a9b7a2;border-bottom-left-radius:5px;color:#1d3a3a}
+.talk-line.a .talk-bubble{background:#12353a;border:1.5px solid #12353a;border-bottom-right-radius:5px;color:#f5f8ea}
+.talk-line.a .talk-bubble b{color:#c9e69a;opacity:1}
+.talk-line.r .talk-face{width:58px;height:58px}.talk-line.r .talk-face img{width:62px}
+.talk-line.r .talk-bubble{font-size:15px;max-width:calc(100% - 72px)}
+.page-index .lesson .exchange.talk .talk-pic{width:min(66%,260px);margin:2px auto 0}
+@media(min-width:900px){
+  .page-index .lesson .exchange.talk{grid-template-columns:minmax(240px,360px) minmax(0,560px);column-gap:56px;align-items:center;padding-block:34px}
+  .talk-topic{grid-column:1/-1}
+  .page-index .lesson .exchange.talk .talk-pic{grid-column:1;grid-row:2/5;width:100%;margin:0}
+  .talk-line{grid-column:2}
+  .talk-face{width:86px;height:86px}.talk-face img{width:91px}
+  .talk-bubble{font-size:18px}
+}
+
+/* ── 「丸ごと任せて、安く収まる。」：スマホで右が空かないように、左右に並べて見比べる札と、絵を入れる ── */
+@media(max-width:700px){
+  .page-index .compare-section .stack-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;position:relative;padding:14px 0 20px}
+  .page-index .compare-section .stack-table tbody tr th{grid-column:1/-1;width:auto;white-space:normal;min-height:88px;display:flex;align-items:center;padding:0 112px 0 0;font-size:19px;line-height:1.5}
+  .page-index .compare-section .stack-table tbody tr th::after{content:"";position:absolute;right:2px;top:10px;width:104px;height:90px;background:var(--art) center/contain no-repeat}
+  .page-index .compare-section .stack-table tbody tr:nth-child(1) th{--art:url(../img/art/flow-quote.webp)}
+  .page-index .compare-section .stack-table tbody tr:nth-child(2) th{--art:url(../img/art/flow-build.webp)}
+  .page-index .compare-section .stack-table tbody tr:nth-child(3) th{--art:url(../img/art/send-write.webp)}
+  .page-index .compare-section .stack-table tbody tr td{width:auto;border-radius:9px;padding:11px 13px 13px;font-size:15.5px;line-height:1.55;position:relative}
+  .page-index .compare-section .stack-table tbody tr td:nth-of-type(1){background:#d4dbcd;color:#4a5b53;font-weight:500}
+  .page-index .compare-section .stack-table tbody tr td:nth-of-type(1)::before{color:#5f7066}
+  .page-index .compare-section .stack-table tbody tr td:nth-of-type(2){background:#12353a;color:#f5f8ea}
+  .page-index .compare-section .stack-table tbody tr td:nth-of-type(2)::before{color:#c9e69a}
+  .page-index .compare-section .stack-table tbody tr td:nth-of-type(2)::after{content:"";position:absolute;left:-15px;top:50%;width:21px;height:21px;margin-top:-10.5px;border-radius:50%;background:#c9e69a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 5l5 5-5 5' fill='none' stroke='%2312353a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #e4e8d9}
+}

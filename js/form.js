@@ -144,7 +144,7 @@
     if(spec.stage>=2&&coverItem&&coverItem.base!==coverItem.id)notes.push('外装：'+InsulationSpec.coverShort[spec.cover]);
     if(spec.stage>=1&&spec.core==='gcb')notes.push('保温材：'+lists.core.gcb);
     if(spec.stage>=3){
-      if(['hex','white'].includes(spec.finish))$('w_mesh').value=lists.finish[spec.finish];
+      if(['hex','white'].includes(spec.finish)){$('w_mesh').value=lists.finish[spec.finish];if(spec.finish==='white')notes.push('カラー金網の色：'+MaterialBook.netColors[spec.net][0]);}
       else if(spec.finish==='pvc')check('w_spec',lists.finish.pvc);
       else{
         check('w_spec','板金（ラッキング）');

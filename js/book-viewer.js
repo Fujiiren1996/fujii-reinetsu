@@ -100,6 +100,10 @@
       pin.position.y=d*Math.cos(theta);pin.position.z=d*Math.sin(theta);
     });
   }
+  function netColor(material,key){ // カラー金網：白い線の見本に、選んだ色をのせる
+    const c=book.netColors[key]||book.netColors.white;
+    material.color.set(key==='white'||!book.netColors[key]?'#ffffff':c[1]);material.roughness=c[2]??.49;
+  }
   function paintColor(material,key){
     const [,hex,matte]=book.colors[key]||book.colors.silver;
     material.color.set(hex);material.roughness=matte?.78:.36;
@@ -209,7 +213,7 @@
       const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.computeVertexNormals();
       const mat=isRock?cutRock:cutRubber;parent.add(new T.Mesh(geo,mat));
     }
-    async function choose(m,thickness,accept=()=>true,color="silver"){
+    async function choose(m,thickness,accept=()=>true,color="silver",net="white"){
       const request=++generation;
       const [asset,foil]=await Promise.all([cached(m.id),m.group==='金網'?cached('alk'):m.id==='gcb'?cached('glass'):null]);
       if(request!==generation||!alive||!accept())return;
@@ -222,6 +226,7 @@
       if(m.id==='paper'){asset.material.envMap=env.texture;asset.material.envMapIntensity=1.82;}
       if(m.base!==m.id)asset.material.envMapIntensity=m.roughness>.6?.24:.72;
       if(m.id==='paint')paintColor(asset.material,color);
+      if(m.id==='white')netColor(asset.material,net);
       const common={mat:asset.material,tile:m.sizeMM,square};
       const ring=(a,b,r,inner,mat,more={})=>sleeve(g,{a,b,r,inner,mat,square,...more});
       const isCore=m.group==='保温材';
@@ -307,7 +312,7 @@
       if(baseId!==materialId||!current)await choose(byId.get(baseId),20,()=>version===rigVersion);
       if(version!==rigVersion||!alive||!current)return;
       if(anim&&rig)rig.update(1);
-      const assets=Object.fromEntries(mats);if(assets.paint)paintColor(assets.paint,spec.color);
+      const assets=Object.fromEntries(mats);if(assets.paint)paintColor(assets.paint,spec.color);if(assets.white)netColor(assets.white,spec.net);
       const old=rig?.group;
       rig=window.buildInsulation(current,spec,assets,sleeve,fibres,cutMarks,old,animateLayer,{rim,capWhite,capSilver,capBlack,plate,plateBlack,backing,overlap,coverPins});
       assembled={...spec};dripLevel=spec.stage===0?1:0;

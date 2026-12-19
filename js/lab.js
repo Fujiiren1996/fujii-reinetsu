@@ -30,7 +30,7 @@
     if(s.stage>=1)ring(Number(s.thickness),get(s.core).color);
     if(s.stage>=2&&s.cover!=='none')ring(2.2,get(s.cover).color);
     const net=['hex','white'].includes(s.finish),metal=s.stage===3&&!net;
-    if(s.stage===3)ring(net?2:3,s.finish==='paint'?MaterialBook.colors[s.color][1]:get(s.finish).color,net?'3 2':'');
+    if(s.stage===3)ring(net?2:3,s.finish==='paint'?MaterialBook.colors[s.color][1]:s.finish==='white'?MaterialBook.netColors[s.net][1]:get(s.finish).color,net?'3 2':'');
     if(square&&s.pins!=='off'&&!metal){
       const seat=s.stage>0&&(net?s.stage===3:s.stage>=(s.cover==='none'?1:2));
       for(let i=0;i<4;i++){
@@ -87,7 +87,7 @@
         none:'仕上げを外して内側を見ます。',
         paint:MaterialBook.colors[s.color][0]+'の板金をかぶせます。',
         pvc:'このピンで樹脂の重ね目を留めます。',
-        hex:'亀甲金網は16mm目です。',white:'白い金網は5mm目です。',
+        hex:'亀甲金網は16mm目です。',white:'カラー金網の'+MaterialBook.netColors[s.net][0]+'です。5mm目です。',
         galv:'ガルバの細かい模様を見てください。',inox:'ステンレスに光が映っています。'
       }[s.finish];
       const pin=s.pins==='off'?'鋲のない面を見てください。':stage===3&&!isNet?'留め具は板金の内側です。':stage===3?'留め具は網の外です。':'面から鋲が出ています。';
@@ -100,13 +100,14 @@
     const rows=[[baseId,kind]];
     if(stage>0)rows.push([s.core,api.lists.core[s.core]+' '+s.thickness+'mm']);
     if(stage>1&&s.cover!=='none')rows.push([s.cover,api.coverShort[s.cover]]);
-    if(stage>2)rows.push([s.finish,api.lists.finish[s.finish]+(s.finish==='paint'?'・'+MaterialBook.colors[s.color][0]:'')]);
+    if(stage>2)rows.push([s.finish,api.lists.finish[s.finish]+(s.finish==='paint'?'・'+MaterialBook.colors[s.color][0]:s.finish==='white'?'・'+MaterialBook.netColors[s.net][0]:'')]);
     const chips=rows.map(([id,label])=>{
       const m=MaterialBook.items.find(item=>item.id===id),a=document.createElement('a');
       a.href='materials.html?'+materialQuery+'#'+id;a.className='sample-chip';
       a.setAttribute('aria-label',label+'の素材見本を見る');
       const swatch=document.createElement('i');swatch.style.backgroundImage='url('+m.preview+')';
       if(id==='paint'){swatch.style.backgroundImage='none';swatch.style.backgroundColor=MaterialBook.colors[s.color][1];}
+      if(id==='white')swatch.style.backgroundImage='url('+MaterialBook.netPreview(s.net)+')';
       a.append(swatch,document.createTextNode(label));return a;
     });
     if(s.type==='square'){
@@ -125,6 +126,9 @@
     $('labColors').hidden=s.finish!=='paint';
     $('labColorName').textContent=MaterialBook.colors[s.color][0];
     $('labPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.color)));
+    $('labNetColors').hidden=s.finish!=='white';
+    $('labNetName').textContent=MaterialBook.netColors[s.net][0];
+    $('labNetPalette').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===s.net)));
     $('backStage').disabled=stage===0;
     $('nextStage').disabled=steps.length===1;
     const advance=$('nextStage');
@@ -140,7 +144,7 @@
   function step(next){const old=s.stage;s.stage=next;refresh(next>old?next:0);}
   function forward(){const steps=api.steps(s);step(steps[(steps.indexOf(s.stage)+1)%steps.length]);}
   function back(){const steps=api.steps(s);step(steps[Math.max(0,steps.indexOf(s.stage)-1)]);}
-  const chipName={rubber:'エアロ',gcb:'黒クロス板',alk:'ALK',algc:'ALGC',alkb:'ALK 黒',alkbm:'ALK 黒・つや消し',algcb:'ALGC 黒',algcbm:'ALGC 黒・つや消し',hex:'亀甲金網 16mm',white:'白い金網 5mm',galv:'ガルバ',silver:'シルバー',cream:'ニュークリーム',ivory:'アイボリー'};
+  const chipName={rubber:'エアロ',gcb:'黒クロス板',alk:'ALK',algc:'ALGC',alkb:'ALK 黒',alkbm:'ALK 黒・つや消し',algcb:'ALGC 黒',algcbm:'ALGC 黒・つや消し',hex:'亀甲金網 16mm',white:'カラー金網 5mm',galv:'ガルバ',silver:'シルバー',cream:'ニュークリーム',ivory:'アイボリー'};
   for(const el of document.querySelectorAll('[data-pick]')){
     const k=el.dataset.pick;
     if(k==='finish'){
@@ -159,6 +163,12 @@
       b.append(chipName[o.value]||o.text);
       b.addEventListener('click',()=>{if(el.value===o.value&&s.stage>=(k==='cover'?2:k==='finish'?3:1))return;el.value=o.value;el.dispatchEvent(new Event('change'));});
       row.append(b);
+      if(o.value==='white'){
+        const box=document.createElement('div');box.id='labNetColors';box.className='paint-picker';
+        box.innerHTML='<div class="paint-palette" id="labNetPalette" role="group" aria-label="カラー金網の色"></div><output id="labNetName"></output>';
+        row.append(box);MaterialBook.palette(box.firstChild,s.net,net=>{s.net=net;s.stage=3;refresh();},MaterialBook.netColors,false);
+        box.firstChild.append(box.lastChild);
+      }
       if(o.value==='paint'){
         const box=document.createElement('div');box.id='labColors';box.className='paint-picker';
         box.innerHTML='<div class="paint-palette" id="labPalette" role="group" aria-label="カラー鉄板の色"></div><output id="labColorName"></output>';

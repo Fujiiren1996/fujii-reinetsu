@@ -9,6 +9,8 @@
   const itemAtHash=()=>items.find(x=>x.id===(legacyPaint.includes(hashId())?'paint':hashId()));
   const initialColor=new URLSearchParams(location.search).get('color');
   let color=Object.hasOwn(book.colors,initialColor)?initialColor:legacyPaint.includes(hashId())?hashId():'silver';
+  const initialNet=new URLSearchParams(location.search).get('net');
+  let net=Object.hasOwn(book.netColors,initialNet)?initialNet:'white';
   let m=itemAtHash()||items[0],widthMM=100,tiled=false,compareIdx=0;
   let near=false,visible=false,failed=false,viewer=null,loading=false,bundle,close=false,thick=20;
   const origin=new URLSearchParams(location.search);
@@ -23,7 +25,7 @@
   function paintField(node,item,span){
     node.style.backgroundColor=item.id==='paint'?book.colors[color][1]:'';
     node.style.backgroundBlendMode=item.id==='paint'?'multiply':'';
-    node.style.backgroundImage='url("'+item.preview+'")';
+    node.style.backgroundImage='url("'+(item.id==='white'?book.netPreview(net):item.preview)+'")';
     node.style.backgroundSize=(100*item.sizeMM[0]/span)+'% auto';
     // Mesh rasters are square but their physical tiles are rectangular.
     const px=node.clientWidth/span;
@@ -58,7 +60,7 @@
   }
   function show(next){
     m=next;thick=Array.isArray(m.thicknessMM)?m.thicknessMM[0]:20;close=false;pressed($('modelZoom'),false);
-    const voice={alkb:'つやのある黒い箔です。',alkbm:'照り返しをおさえた黒です。',algcb:'黒い面に織り目があります。',algcbm:'つや消しの黒い織り目です。',gcb:'黒いガラスクロスの織り目です。',alk:'箔のしわを見てください。',algc:'銀箔の下に織り目があります。',paper:'厚紙があるので、面が張っています。',hex:'六角の目から外装が見えます。',white:'白い網は5mm目です。',pvc:'樹脂を重ねてピンで留めます。',galv:'板の表面に細かい模様があります。',paint:'色を変えて見比べてみてください。',inox:'板に光が映り込んでいます。',glass:'繊維の断面を見てください。',rock:'層が重なっています。',eps:'粒が集まった断面です。',rubber:'黒い発泡ゴムです。',water:'茶色い管に灰色の継手です。',spiral:'らせんのはぜを見てください。',duct:'角の折り目を見てください。'};
+    const voice={alkb:'つやのある黒い箔です。',alkbm:'照り返しをおさえた黒です。',algcb:'黒い面に織り目があります。',algcbm:'つや消しの黒い織り目です。',gcb:'黒いガラスクロスの織り目です。',alk:'箔のしわを見てください。',algc:'銀箔の下に織り目があります。',paper:'厚紙があるので、面が張っています。',hex:'六角の目から外装が見えます。',white:'カラー金網は5mm目です。色を選べます。',pvc:'樹脂を重ねてピンで留めます。',galv:'板の表面に細かい模様があります。',paint:'色を変えて見比べてみてください。',inox:'板に光が映り込んでいます。',glass:'繊維の断面を見てください。',rock:'層が重なっています。',eps:'粒が集まった断面です。',rubber:'黒い発泡ゴムです。',water:'茶色い管に灰色の継手です。',spiral:'らせんのはぜを見てください。',duct:'角の折り目を見てください。'};
     const uses={water:['pipe'],spiral:['round'],duct:['square'],pvc:['pvc'],glass:['pipe','round','square'],rock:['pipe','round','square']};
     for(const figure of document.querySelectorAll('[data-use]')){
       figure.hidden=!(uses[m.id] || ['pipe','round','square']).includes(figure.dataset.use);
@@ -69,6 +71,8 @@
     $('description').textContent=m.description;$('count').textContent=(items.indexOf(m)+1)+' / '+items.length;
     $('bookColors').hidden=m.id!=='paint';
     if(m.id==='paint')showColor();
+    $('bookNetColors').hidden=m.id!=='white';
+    if(m.id==='white')showNet();
     $('materialChoice').replaceChildren();
     for(const item of items.filter(x=>x.group===m.group)){
       const o=el('option');o.value=item.id;o.textContent=nameOf(item);o.selected=item===m;$('materialChoice').append(o);
@@ -80,6 +84,11 @@
     $('bookColorName').textContent=book.colors[color][0]+(book.colors[color][2]?'（つやなし）':'（つやあり）');
     for(const b of $('bookPalette').children)pressed(b,b.dataset.color===color);
   }
+  function showNet(){
+    $('bookNetName').textContent=book.netColors[net][0];
+    for(const b of $('bookNetPalette').children)pressed(b,b.dataset.color===net);
+  }
+  book.palette($('bookNetPalette'),net,key=>{net=key;showNet();drawFlat();drawCompare();updateModel();},book.netColors,false);
   book.palette($('bookPalette'),color,key=>{color=key;showColor();drawFlat();drawCompare();updateModel();});
   function drawCompare(){
     const pair=$('pairs'),blind=$('blind').checked;
@@ -115,7 +124,7 @@
       }
       const activeViewer=viewer;
       $('modelStatus').textContent='素材を読み込み中…';
-      await activeViewer.choose(m,thick,undefined,color);
+      await activeViewer.choose(m,thick,undefined,color,net);
       if(serial===updateSerial&&activeViewer===viewer){$('modelStatus').textContent='';const rect=host.getBoundingClientRect();viewer.visible(!document.hidden&&rect.bottom>0&&rect.top<innerHeight);}
     }catch(error){console.warn('素材見本を平面表示に切り替えました。',error);failed=true;flatOnly(true);}
   }
